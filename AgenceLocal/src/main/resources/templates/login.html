@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion — TicketLine Agence Locale</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- Styles personnalisés -->
+    <link rel="stylesheet" th:href="@{/css/login.css}" href="login.css">
+</head>
+<body>
+
+<div class="login-container">
+        <div class="login-card">
+            <!-- Panèl Gòch - Fòm Login -->
+            <div class="login-left">
+                <!-- Logo ak Brand -->
+                <div class="logo-container">
+                    <div class="logo">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <h1 class="brand-title">TicketLine</h1>
+                    <p class="brand-subtitle">VOTRE PLATEFORME DE GESTION DE TICKETS</p>
+                </div>
+                
+                <!-- Mesaj Erè -->
+                <div th:if="${param.error}" class="alert alert-danger alert-login" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Identifiants incorrects!</strong> Vérifiez votre nom d'utilisateur et mot de passe.
+                </div>
+                
+                <!-- Fòm Login -->
+                <form th:action="@{/login}" method="post" class="login-form">
+                    <!-- Champ Username -->
+                    <div class="mb-4">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user me-2"></i>Nom d'utilisateur ou Email
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-user"></i>
+                            </span>
+                            <input type="text" class="form-control" id="username" name="username" 
+                                   placeholder="Entrez votre nom d'utilisateur ou email" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Champ Password -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Mot de passe
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-key"></i>
+                            </span>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="Entrez votre mot de passe" required>
+                            <span class="input-group-text password-toggle" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Bouton Submit -->
+                    <button type="submit" class="btn btn-login">
+                        <i class="fas fa-sign-in-alt"></i> Se connecter
+                    </button>
+                    
+                    <!-- Mot de passe oublié -->
+                    <div class="forgot-password">
+                        <a href="#">
+                            <i class="fas fa-question-circle me-1"></i>Mot de passe oublié ?
+                        </a>
+                    </div>
+                </form>
+                
+                <!-- Lien vers inscription -->
+                <div class="register-link">
+                    <p>Vous n'avez pas encore de compte ? 
+                        <a th:href="@{/register}">Créez un compte ici</a>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Panèl Dwat - Presentation -->
+            <div class="login-right">
+                <!-- Éléments flottants pour effet décoratif -->
+                <div class="floating-elements">
+                    <div class="floating-element" style="width: 80px; height: 80px; top: 10%; left: 10%;"></div>
+                    <div class="floating-element" style="width: 120px; height: 120px; top: 60%; left: 80%;"></div>
+                    <div class="floating-element" style="width: 60px; height: 60px; top: 80%; left: 20%;"></div>
+                    <div class="floating-element" style="width: 100px; height: 100px; top: 20%; left: 70%;"></div>
+                </div>
+                
+                <div style="position: relative; z-index: 1;">
+                    <!-- Titre Akèy -->
+                    <h1 class="welcome-title">
+                        Bienvenue sur <span style="color: #f8f9fa;">TicketLine</span>
+                    </h1>
+                    
+                    <!-- Texte de bienvenue -->
+                    <p class="welcome-text">
+                        Connectez-vous pour accéder à votre espace personnel, 
+                        gérer vos tickets en toute simplicité et bénéficier 
+                        d'une expérience utilisateur optimale.
+                    </p>
+                    
+                    <!-- Liste des fonctionnalités -->
+                    <ul class="feature-list">
+                        <li>
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Sécurité et confidentialité garanties</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-bolt"></i>
+                            <span>Interface rapide et intuitive</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-headset"></i>
+                            <span>Support technique disponible 24/7</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>Accès multiplateforme (Web & Mobile)</span>
+                        </li>
+                    </ul>
+                    
+                    <!-- Citation -->
+                    <div class="quote-box">
+                        <p class="quote-text">
+                            "La technologie la plus avancée est celle qui se fait oublier, 
+                            offrant une expérience fluide et naturelle à l'utilisateur."
+                        </p>
+                        <p class="quote-author">— Équipe TicketLine</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ── Animation d'entrée ──────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+    const card = document.querySelector('.login-card');
+    requestAnimationFrame(() => {
+        card.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+        card.style.opacity    = '1';
+        card.style.transform  = 'translateY(0)';
+    });
+});
+
+/* ── Afficher / Masquer le mot de passe ──────────────── */
+document.getElementById('togglePassword').addEventListener('click', function () {
+    const pwd  = document.getElementById('password');
+    const icon = this.querySelector('i');
+    const show = pwd.type === 'password';
+    pwd.type = show ? 'text' : 'password';
+    icon.classList.toggle('fa-eye',      !show);
+    icon.classList.toggle('fa-eye-slash', show);
+});
+
+/* ── Validation côté client ──────────────────────────── */
+document.querySelector('.login-form').addEventListener('submit', function (e) {
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value.trim();
+
+    document.querySelector('.alert.alert-warning')?.remove();
+
+    if (!user || !pass) {
+        e.preventDefault();
+        const warn = document.createElement('div');
+        warn.className = 'alert alert-warning mt-3 rounded-3';
+        warn.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Veuillez remplir tous les champs.';
+        warn.style.cssText = 'opacity:0;transform:translateY(-8px);transition:all .3s ease';
+        this.appendChild(warn);
+        requestAnimationFrame(() => {
+            warn.style.opacity   = '1';
+            warn.style.transform = 'translateY(0)';
+        });
+    }
+});
+
+/* ── Micro-interaction sur le bouton ─────────────────── */
+const btn = document.querySelector('.btn-login');
+btn.addEventListener('mousedown', () => btn.style.transform = 'scale(0.97)');
+btn.addEventListener('mouseup',   () => btn.style.transform = '');
+btn.addEventListener('mouseleave',() => btn.style.transform = '');
+</script>
+
+</body>
+</html>

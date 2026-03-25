@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord Admin — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        .photo-banner {
+            display: flex !important;
+            flex-direction: row !important;
+            gap: 10px;
+            margin: 20px 32px 0;
+        }
+        .photo-card {
+            flex: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 100px;
+            position: relative;
+            border: 1px solid var(--border);
+            min-width: 0;
+            background: #1a1e2e;
+        }
+        .photo-card img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+            display: block;
+        }
+        .photo-card:hover img { transform: scale(1.06); }
+        .photo-card-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 55%);
+            display: flex; align-items: flex-end; padding: 8px 10px;
+        }
+        .photo-card-label { color: white; font-size: 11px; font-weight: 600; }
+
+        /* Avatar wonn sidebar */
+        .user-avatar-sidebar {
+            width: 64px !important;
+            height: 64px !important;
+            border-radius: 50% !important;
+            overflow: hidden;
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            margin: 0 auto 10px;
+            border: 3px solid rgba(66,153,225,0.4);
+            /* ✅ Klike pou chanje foto */
+            cursor: pointer;
+            position: relative;
+        }
+        .user-avatar-sidebar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        /* Overlay kamera sou sidebar avatar */
+        .user-avatar-sidebar .avatar-cam-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-size: 18px;
+            color: white;
+        }
+        .user-avatar-sidebar:hover .avatar-cam-overlay { opacity: 1; }
+
+        /* Avatar wonn header */
+        .user-avatar-header {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 50% !important;
+            overflow: hidden;
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 16px;
+            /* ✅ Klike pou chanje foto */
+            cursor: pointer;
+            position: relative;
+        }
+        .user-avatar-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .user-avatar-header .avatar-cam-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-size: 11px;
+            color: white;
+        }
+        .user-avatar-header:hover .avatar-cam-overlay { opacity: 1; }
+
+        /* ✅ MODAL UPLOAD PHOTO */
+        .photo-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .photo-modal-backdrop.active { display: flex; }
+
+        .photo-modal {
+            background: var(--card, #1a1e2e);
+            border: 1px solid var(--border, rgba(255,255,255,0.1));
+            border-radius: 20px;
+            padding: 32px;
+            width: 380px;
+            max-width: 92vw;
+            text-align: center;
+            position: relative;
+            animation: modalIn 0.25s ease;
+        }
+        @keyframes modalIn {
+            from { transform: scale(0.92); opacity: 0; }
+            to   { transform: scale(1);    opacity: 1; }
+        }
+        .photo-modal-close {
+            position: absolute;
+            top: 14px; right: 16px;
+            background: none; border: none;
+            color: var(--text2, #aaa);
+            font-size: 18px; cursor: pointer;
+            transition: color 0.2s;
+        }
+        .photo-modal-close:hover { color: #f56565; }
+
+        .photo-modal h3 {
+            font-size: 18px; font-weight: 700;
+            color: var(--text1, white);
+            margin-bottom: 6px;
+        }
+        .photo-modal p {
+            font-size: 13px; color: var(--text2, #aaa);
+            margin-bottom: 20px;
+        }
+
+        /* Zone preview dans modal */
+        .modal-avatar-preview {
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            margin: 0 auto 20px;
+            overflow: hidden;
+            border: 3px solid rgba(66,153,225,0.4);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px; font-weight: 800; color: white;
+        }
+        .modal-avatar-preview img {
+            width: 100%; height: 100%;
+            object-fit: cover; border-radius: 50%;
+        }
+
+        /* Bouton choisir fichye */
+        .modal-pick-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 22px;
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white; border: none; border-radius: 10px;
+            font-size: 14px; font-weight: 600;
+            cursor: pointer; font-family: 'Outfit', sans-serif;
+            transition: opacity 0.2s;
+            margin-bottom: 12px;
+            width: 100%;
+            justify-content: center;
+        }
+        .modal-pick-btn:hover { opacity: 0.88; }
+
+        .modal-confirm-btn {
+            display: none;
+            width: 100%; align-items: center; justify-content: center; gap: 8px;
+            padding: 11px 22px;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white; border: none; border-radius: 10px;
+            font-size: 14px; font-weight: 600;
+            cursor: pointer; font-family: 'Outfit', sans-serif;
+            transition: opacity 0.2s;
+            margin-bottom: 12px;
+        }
+        .modal-confirm-btn.visible { display: inline-flex; }
+        .modal-confirm-btn:hover { opacity: 0.88; }
+
+        .modal-cancel-btn {
+            background: none; border: none;
+            color: var(--text2, #aaa);
+            font-size: 13px; cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            transition: color 0.2s;
+        }
+        .modal-cancel-btn:hover { color: #f56565; }
+
+        .modal-hint {
+            font-size: 11px;
+            color: var(--text2, #888);
+            margin-top: 10px;
+        }
+
+        /* Flash message discret en haut */
+        .flash-top {
+            position: fixed;
+            top: 20px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            background: #48bb78;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: 14px; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+        }
+        .flash-top.error { background: #f56565; }
+        @keyframes slideDown {
+            from { transform: translateX(-50%) translateY(-20px); opacity:0; }
+            to   { transform: translateX(-50%) translateY(0);     opacity:1; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+<!-- ✅ FLASH MESSAGE (success/error apre upload) -->
+<div th:if="${param.success != null and param.success[0] == 'photo'}"
+     class="flash-top" id="flashMsg">
+    <i class="fas fa-check-circle"></i> Photo de profil mise à jour !
+</div>
+<div th:if="${param.error != null}" class="flash-top error" id="flashMsg">
+    <i class="fas fa-exclamation-circle"></i>
+    <span th:if="${param.error[0] == 'empty'}">Aucun fichier sélectionné.</span>
+    <span th:if="${param.error[0] == 'invalidtype'}">Format invalide (JPG, PNG, WebP uniquement).</span>
+    <span th:if="${param.error[0] == 'tooLarge'}">Fichier trop grand — max 5 MB.</span>
+    <span th:if="${param.error[0] == 'upload'}">Erreur lors du téléchargement.</span>
+</div>
+
+<!-- ✅ MODAL UPLOAD PHOTO -->
+<div class="photo-modal-backdrop" id="photoModalBackdrop">
+    <div class="photo-modal">
+        <button class="photo-modal-close" onclick="closePhotoModal()">
+            <i class="fas fa-times"></i>
+        </button>
+        <h3>Changer la photo</h3>
+        <p>JPG, PNG ou WebP — max 5 MB</p>
+
+        <!-- Preview avatar dans modal -->
+        <div class="modal-avatar-preview" id="modalAvatarPreview">
+            <!-- Rempli par JS avec foto aktyèl -->
+        </div>
+
+        <!-- Form upload caché -->
+        <form th:action="@{/admin/uploadProfileImage}"
+              method="post"
+              enctype="multipart/form-data"
+              id="photoUploadForm">
+            <input type="file"
+                   id="photoFileInput"
+                   name="profileImage"
+                   accept="image/jpeg,image/png,image/webp,image/gif"
+                   style="display:none;">
+        </form>
+
+        <!-- Boutons -->
+        <button class="modal-pick-btn" onclick="document.getElementById('photoFileInput').click()">
+            <i class="fas fa-camera"></i> Choisir une photo
+        </button>
+
+        <button class="modal-confirm-btn" id="confirmBtn"
+                onclick="document.getElementById('photoUploadForm').submit()">
+            <i class="fas fa-check"></i> Confirmer
+        </button>
+
+        <br>
+        <button class="modal-cancel-btn" onclick="closePhotoModal()">Annuler</button>
+
+        <p class="modal-hint">Cliquez sur votre avatar pour changer la photo</p>
+    </div>
+</div>
+
+<button class="mobile-menu-toggle" aria-label="Menu">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon"><i class="fas fa-ticket-alt"></i></div>
+            <div>
+                <h1>TicketLine</h1>
+                <span class="admin-badge">ADMIN</span>
+            </div>
+        </div>
+
+        <div class="user-info" th:if="${user}">
+            <!-- ✅ Avatar sidebar — klike ouvri modal -->
+            <div class="user-avatar-sidebar" id="sidebarAvatar" onclick="openPhotoModal()">
+                <img th:if="${user.profileImage != null and user.profileImage != ''}"
+                     th:src="@{${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}}"
+                     alt="Photo de profil"
+                     id="sidebarAvatarImg"
+                     onerror="this.style.display='none'">
+                <span th:if="${user.profileImage == null or user.profileImage == ''}"
+                      th:text="${user.username != null ? #strings.substring(user.username,0,1).toUpperCase() : 'A'}"
+                      id="sidebarAvatarInitial">A</span>
+                <div class="avatar-cam-overlay"><i class="fas fa-camera"></i></div>
+            </div>
+            <div class="user-name" th:text="${user.username}">Administrateur</div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a th:href="@{/admin/homeAdmin}" class="nav-link active">
+                        <i class="fas fa-home"></i> Tableau de bord
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/agences}" class="nav-link">
+                        <i class="fas fa-building"></i> Agences
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/admin/tickets}" class="nav-link">
+                        <i class="fas fa-ticket-alt"></i> Tous les Tickets
+                    </a>
+                </li>
+                <div class="admin-section">
+                    <div class="admin-section-title">Administration</div>
+                    <li class="nav-item">
+                        <a th:href="@{/admin/evenements}" class="nav-link">
+                            <i class="fas fa-calendar-plus"></i> Gérer Évènements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/admin/tickets}" class="nav-link">
+                            <i class="fas fa-ticket-alt"></i> Gérer Tickets
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/admin/categories}" class="nav-link">
+                            <i class="fas fa-tags"></i> Catégories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/admin/agents}" class="nav-link">
+                            <i class="fas fa-user-tie"></i> Agents
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/admin/rapports}" class="nav-link">
+                            <i class="fas fa-chart-bar"></i> Rapports
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/admin/utilisateurs}" class="nav-link">
+                            <i class="fas fa-users"></i> Utilisateurs
+                        </a>
+                    </li>
+                </div>
+                <li class="nav-item">
+                    <a th:href="@{/statistiques}" class="nav-link">
+                        <i class="fas fa-chart-pie"></i> Statistiques
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/parametres}" class="nav-link">
+                        <i class="fas fa-cog"></i> Paramètres
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a th:href="@{/aide}" class="nav-link">
+                        <i class="fas fa-question-circle"></i> Aide
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/documentation}" class="nav-link">
+                        <i class="fas fa-book"></i> Documentation
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="nav-link" style="color:#f56565;" id="logoutLink">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="header-bar">
+            <div class="page-title">
+                <h2>📊 Tableau de bord <span class="admin-title">| Admin</span></h2>
+                <p th:if="${user}"
+                   th:text="'Bienvenue, ' + ${user.username} + ' ! Vous avez un accès complet au système.'">
+                    Bienvenue, Administrateur !
+                </p>
+                <p th:unless="${user}">Bienvenue, Administrateur !</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <button class="theme-toggle" aria-label="Changer le thème">
+                    <span class="icon-light">☀️</span>
+                    <span class="icon-dark" style="display:none">🌙</span>
+                </button>
+                <!-- ✅ Avatar header — klike ouvri modal tou -->
+                <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" th:if="${user}"
+                     onclick="openPhotoModal()">
+                    <div class="user-avatar-header" id="headerAvatar">
+                        <img th:if="${user.profileImage != null and user.profileImage != ''}"
+                             th:src="@{${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}}"
+                             alt="Profil"
+                             id="headerAvatarImg"
+                             onerror="this.style.display='none'">
+                        <span th:if="${user.profileImage == null or user.profileImage == ''}"
+                              th:text="${user.username != null ? #strings.substring(user.username,0,1).toUpperCase() : 'A'}"
+                              id="headerAvatarInitial">A</span>
+                        <div class="avatar-cam-overlay"><i class="fas fa-camera"></i></div>
+                    </div>
+                    <div class="user-name-header" th:text="${user.username}">Admin</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- AGENCE HERO -->
+        <div th:if="${agence != null}" class="agence-hero">
+            <div class="agence-hero-bg"></div>
+            <div class="agence-hero-content">
+                <div class="agence-logo"><i class="fas fa-building"></i></div>
+                <div class="agence-info">
+                    <span class="agence-code" th:text="'CODE : ' + ${agence.code}">CODE</span>
+                    <h2 th:text="${agence.nomAgence}">Nom Agence</h2>
+                    <div class="info-row" th:if="${agence.adresseAgence != null}">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span th:text="${agence.adresseAgence}">Adresse</span>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-user"></i>
+                        <span th:text="${(agence.prenomProprietaire != null ? agence.prenomProprietaire + ' ' : '') + (agence.nomProprietaire != null ? agence.nomProprietaire : '')}">Propriétaire</span>
+                    </div>
+                    <div class="agence-badges">
+                        <span class="agence-badge" th:if="${agence.telephoneAgence != null}">
+                            <i class="fas fa-phone"></i>
+                            <span th:text="${agence.telephoneAgence}">Tél</span>
+                        </span>
+                        <span class="agence-badge" th:if="${agence.emailAgence != null}">
+                            <i class="fas fa-envelope"></i>
+                            <span th:text="${agence.emailAgence}">Email</span>
+                        </span>
+                        <span class="agence-badge" th:if="${agence.siteWebAgence != null}">
+                            <i class="fas fa-globe"></i>
+                            <span th:text="${agence.siteWebAgence}">Site</span>
+                        </span>
+                    </div>
+                </div>
+                <a th:href="@{/admin/agences}" class="agence-edit-btn">
+                    <i class="fas fa-edit"></i> Modifier
+                </a>
+            </div>
+        </div>
+
+        <!-- PHOTO BANNER -->
+        <div class="photo-banner">
+            <div class="photo-card">
+                <img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800&q=85"
+                     alt="Football" crossorigin="anonymous" onerror="this.style.display='none'">
+                <div class="photo-card-overlay"><span class="photo-card-label">⚽ Football</span></div>
+            </div>
+            <div class="photo-card">
+                <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&q=85"
+                     alt="Stade" crossorigin="anonymous" onerror="this.style.display='none'">
+                <div class="photo-card-overlay"><span class="photo-card-label">🏟️ Stade &amp; Matchs</span></div>
+            </div>
+            <div class="photo-card">
+                <img src="https://images.unsplash.com/photo-1556056504-5c7696c4c28d?w=800&q=85"
+                     alt="Compétition" crossorigin="anonymous" onerror="this.style.display='none'">
+                <div class="photo-card-overlay"><span class="photo-card-label">🎯 Compétitions</span></div>
+            </div>
+            <div class="photo-card">
+                <img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=800&q=85"
+                     alt="Supporters" crossorigin="anonymous" onerror="this.style.display='none'">
+                <div class="photo-card-overlay"><span class="photo-card-label">🎉 Supporters</span></div>
+            </div>
+        </div>
+
+        <!-- CONTENT BODY -->
+        <div class="content-body">
+
+            <div class="content-section">
+                <div class="section-header">
+                    <h3 class="section-title">👨‍💼 Liste des Agents</h3>
+                    <a th:href="@{/admin/agents/add}" class="btn-create">
+                        <i class="fas fa-plus"></i> Nouvel Agent
+                    </a>
+                </div>
+                <table class="tickets-table">
+                    <thead>
+                        <tr>
+                            <th>Nom d'utilisateur</th><th>Email</th><th>Agence</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <th:block th:if="${agents != null and not #lists.isEmpty(agents)}">
+                            <tr th:each="agent : ${agents}">
+                                <td th:text="${agent.username != null ? agent.username : '—'}">—</td>
+                                <td th:text="${agent.email != null ? agent.email : '—'}">—</td>
+                                <td th:text="${agent.agenceLocal != null ? agent.agenceLocal.nomAgence : '—'}">—</td>
+                                <td style="display:flex;gap:6px;">
+                                    <a th:href="@{/admin/agents/modifier/{id}(id=${agent.id})}" class="btn-action btn-edit">
+                                        <i class="fas fa-edit"></i> Modifier
+                                    </a>
+                                    <form th:action="@{/admin/agents/supprimer/{id}(id=${agent.id})}"
+                                          method="post" style="display:inline;"
+                                          onsubmit="return confirm('Supprimer cet agent ?')">
+                                        <button type="submit" class="btn-action btn-del">
+                                            <i class="fas fa-trash"></i> Supprimer
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </th:block>
+                        <tr th:if="${agents == null or #lists.isEmpty(agents)}">
+                            <td colspan="4" style="text-align:center;padding:40px;color:var(--text3);">
+                                <i class="fas fa-user-slash" style="font-size:40px;opacity:0.3;display:block;margin-bottom:12px;"></i>
+                                <p style="margin-bottom:14px;">Aucun agent enregistré</p>
+                                <a th:href="@{/admin/agents/add}" class="btn-create" style="display:inline-flex;">
+                                    <i class="fas fa-user-plus"></i> Ajouter un agent
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- EVENEMENTS -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h3 class="section-title">📅 Évènements Actifs</h3>
+                    <button class="btn-create" onclick="window.location.href='/admin/evenements/creer'">
+                        <i class="fas fa-plus"></i> Nouvel Évènement
+                    </button>
+                </div>
+                <div class="events-grid" th:if="${activeEvents != null and not #lists.isEmpty(activeEvents)}">
+                    <div class="event-card" th:each="evenement : ${activeEvents}">
+                        <div class="event-image">
+                            <!-- ✅ KOREKSYON 1: imageUrl → photoUrl -->
+                            <img th:if="${evenement.photoUrl != null and evenement.photoUrl != ''}"
+                                 th:src="${evenement.photoUrl}" alt="Image événement"
+                                 onerror="this.onerror=null; this.src='/images/default-event.jpg'">
+                            <!-- ✅ KOREKSYON 2: imageUrl → photoUrl -->
+                            <img th:if="${(evenement.photoUrl == null or evenement.photoUrl == '') and evenement.imageFileName != null}"
+                                 th:src="@{'/uploads/events/' + ${evenement.imageFileName}}" alt="Image"
+                                 onerror="this.onerror=null; this.src='/images/default-event.jpg'">
+                            <!-- ✅ KOREKSYON 3: imageUrl → photoUrl -->
+                            <div th:if="${evenement.photoUrl == null and evenement.imageFileName == null}"
+                                 style="width:100%;height:100%;background:linear-gradient(135deg,#4299e1,#3182ce);display:flex;align-items:center;justify-content:center;color:white;">
+                                <i class="fas fa-calendar-alt" style="font-size:48px;"></i>
+                            </div>
+                        </div>
+                        <div class="event-content">
+                            <span class="event-category" th:text="${evenement.categorie != null ? evenement.categorie : 'Général'}">Catégorie</span>
+                            <h4 th:text="${evenement.titre != null ? evenement.titre : 'Titre non disponible'}">Titre</h4>
+                            <p th:text="${evenement.description != null ? #strings.abbreviate(evenement.description,100) : 'Description non disponible'}">Description...</p>
+                            <div class="event-meta">
+                                <div>
+                                    <div style="margin-bottom:4px;">
+                                        <i class="fas fa-users" style="color:var(--orange);"></i>
+                                        <span th:text="${evenement.nombreTickets != null ? evenement.nombreTickets : '0'}">0</span>
+                                    </div>
+                                    <div>
+                                        <i class="fas fa-calendar" style="color:var(--blue);"></i>
+                                        <span th:text="${evenement.dateDebut != null ? #temporals.format(evenement.dateDebut,'dd/MM/yyyy') : 'N/A'}">Date</span>
+                                    </div>
+                                </div>
+                                <!-- ✅ KOREKSYON 4: th:onclick String → th:data-id + onclick -->
+                                <button class="btn-action btn-view"
+                                        th:if="${evenement.id != null}"
+                                        th:data-id="${evenement.id}"
+                                        onclick="window.location.href='/admin/evenements/details/' + this.dataset.id">Voir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${activeEvents == null or #lists.isEmpty(activeEvents)}"
+                     style="text-align:center;padding:48px 20px;">
+                    <i class="fas fa-calendar-times" style="font-size:56px;color:var(--border);margin-bottom:16px;display:block;"></i>
+                    <p style="color:var(--text2);margin-bottom:20px;">Aucun évènement actif pour le moment</p>
+                    <button class="btn-create" onclick="window.location.href='/admin/evenements/creer'">
+                        <i class="fas fa-plus"></i> Créer votre premier évènement
+                    </button>
+                </div>
+            </div>
+
+            <!-- TICKETS -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h3 class="section-title">🎫 Tickets Récents</h3>
+                    <a th:href="@{/admin/tickets}" class="btn-create">
+                        <i class="fas fa-list"></i> Voir tous
+                    </a>
+                </div>
+                <table class="tickets-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Sujet</th><th>Statut</th><th>Priorité</th><th>Date</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <th:block th:if="${recentTickets != null and not #lists.isEmpty(recentTickets)}">
+                            <tr th:each="ticket : ${recentTickets}">
+                                <td class="ticket-id" th:text="'#' + ${ticket.id}">#001</td>
+                                <td th:text="${ticket.subject != null ? ticket.subject : 'Sujet non défini'}">Sujet</td>
+                                <td>
+                                    <span th:if="${ticket.status != null}"
+                                          th:class="'ticket-status status-' + ${#strings.toLowerCase(ticket.status)}"
+                                          th:text="${ticket.status}">Ouvert</span>
+                                    <span th:unless="${ticket.status != null}" class="ticket-status status-open">Inconnu</span>
+                                </td>
+                                <td>
+                                    <span th:if="${ticket.priority != null}"
+                                          th:class="'ticket-priority priority-' + ${#strings.toLowerCase(ticket.priority)}"
+                                          th:text="${ticket.priority}">Moyenne</span>
+                                    <span th:unless="${ticket.priority != null}" class="ticket-priority priority-medium">Moyenne</span>
+                                </td>
+                                <td th:text="${ticket.createdAt != null ? #temporals.format(ticket.createdAt,'dd/MM/yyyy') : 'N/A'}">N/A</td>
+                                <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <!-- ✅ KOREKSYON 5: th:onclick String → th:data-id + onclick -->
+                                    <button class="btn-action btn-view"
+                                            th:data-id="${ticket.id}"
+                                            onclick="window.location.href='/tickets/' + this.dataset.id">Voir</button>
+                                    <button class="btn-action btn-edit"
+                                            th:data-id="${ticket.id}"
+                                            onclick="window.location.href='/admin/tickets/edit/' + this.dataset.id">Modifier</button>
+                                </td>
+                            </tr>
+                        </th:block>
+                        <tr th:if="${recentTickets == null or #lists.isEmpty(recentTickets)}">
+                            <td colspan="6" style="text-align:center;padding:44px;color:var(--text3);">
+                                <i class="fas fa-ticket-alt" style="font-size:44px;opacity:0.3;display:block;margin-bottom:14px;"></i>
+                                <p>Aucun ticket récent</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ACTIONS RAPIDES -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h3 class="section-title">⚡ Actions Rapides</h3>
+                    <button class="btn-admin" onclick="window.location.href='/admin/panel'">
+                        <i class="fas fa-cog"></i> Panneau Admin Complet
+                    </button>
+                </div>
+                <div class="quick-actions-grid">
+                    <div class="action-card" onclick="window.location.href='/admin/evenements/creer'">
+                        <div class="action-icon"><i class="fas fa-calendar-plus"></i></div>
+                        <h4>Créer Évènement</h4>
+                        <p>Ajouter un nouvel évènement</p>
+                    </div>
+                    <div class="action-card" onclick="window.location.href='/admin/agents/add'">
+                        <div class="action-icon"><i class="fas fa-user-plus"></i></div>
+                        <h4>Nouvel Agent</h4>
+                        <p>Ajouter un agent à l'agence</p>
+                    </div>
+                    <div class="action-card" onclick="window.location.href='/admin/agences'">
+                        <div class="action-icon"><i class="fas fa-building"></i></div>
+                        <h4>Mon Agence</h4>
+                        <p>Gérer les infos de l'agence</p>
+                    </div>
+                    <div class="action-card" onclick="window.location.href='/admin/rapports/generer'">
+                        <div class="action-icon"><i class="fas fa-chart-bar"></i></div>
+                        <h4>Générer Rapport</h4>
+                        <p>Créer des rapports d'activité</p>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end content-body -->
+
+        <!-- STATS -->
+        <p class="stats-section-label">📊 Statistiques Générales</p>
+        <div class="stats-grid">
+            <div class="stat-card open">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-content">
+                    <h3 th:text="${stats?.get('openTickets') != null ? stats.get('openTickets') : '0'}">0</h3>
+                    <p>Tickets ouverts</p>
+                </div>
+            </div>
+            <div class="stat-card pending">
+                <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+                <div class="stat-content">
+                    <h3 th:text="${stats?.get('pendingTickets') != null ? stats.get('pendingTickets') : '0'}">0</h3>
+                    <p>Tickets en attente</p>
+                </div>
+            </div>
+            <div class="stat-card closed">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-content">
+                    <h3 th:text="${stats?.get('closedTickets') != null ? stats.get('closedTickets') : '0'}">0</h3>
+                    <p>Tickets résolus</p>
+                </div>
+            </div>
+            <div class="stat-card urgent">
+                <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="stat-content">
+                    <h3 th:text="${stats?.get('urgentTickets') != null ? stats.get('urgentTickets') : '0'}">0</h3>
+                    <p>Tickets urgents</p>
+                </div>
+            </div>
+            <div class="stat-card admin">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-content">
+                    <h3 th:text="${stats?.get('activeEvents') != null ? stats.get('activeEvents') : '0'}">0</h3>
+                    <p>Évènements actifs</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="main-footer">
+            <p>&copy; <span id="currentYear"></span> TicketLine — Système de gestion de tickets.</p>
+            <p style="margin-top:10px;opacity:0.8;">
+                Version 2.1.0 (Admin Edition) &nbsp;|&nbsp;
+                <a th:href="@{/aide}">Aide</a> &nbsp;|&nbsp;
+                <a th:href="@{/contact}">Contact</a> &nbsp;|&nbsp;
+                <a th:href="@{/confidentialite}">Confidentialité</a> &nbsp;|&nbsp;
+                <a th:href="@{/logout}" style="color:var(--red);" id="footerLogout">
+                    <i class="fas fa-sign-out-alt"></i> Déconnexion
+                </a>
+            </p>
+            <div style="margin-top:12px;font-size:0.8rem;opacity:0.6;">
+                Connecté en tant que :
+                <strong th:text="${user != null ? user.username : 'Admin'}">Admin</strong> &nbsp;|&nbsp;
+                <a th:href="@{/admin/logs}" style="color:var(--purple);">
+                    <i class="fas fa-history"></i> Voir les logs
+                </a>
+            </div>
+        </footer>
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Theme
+    const body      = document.body;
+    const toggle    = document.querySelector('.theme-toggle');
+    const iconLight = toggle.querySelector('.icon-light');
+    const iconDark  = toggle.querySelector('.icon-dark');
+    const applyTheme = (theme) => {
+        body.setAttribute('data-theme', theme);
+        iconLight.style.display = theme === 'dark' ? 'none' : '';
+        iconDark.style.display  = theme === 'dark' ? ''     : 'none';
+    };
+    applyTheme(localStorage.getItem('theme') || 'dark');
+    toggle.addEventListener('click', () => {
+        const next = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        applyTheme(next);
+        localStorage.setItem('theme', next);
+    });
+
+    // Mobile sidebar
+    const mobileBtn = document.querySelector('.mobile-menu-toggle');
+    const sidebar   = document.querySelector('.sidebar');
+    const checkMobile = () => {
+        mobileBtn.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+        if (window.innerWidth > 768) sidebar.classList.remove('active');
+    };
+    mobileBtn?.addEventListener('click', () => sidebar.classList.toggle('active'));
+    window.addEventListener('resize', checkMobile);
+    checkMobile();
+
+    // Logout confirm
+    document.querySelectorAll('#logoutLink, #footerLogout').forEach(link => {
+        link.addEventListener('click', e => {
+            if (!confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) e.preventDefault();
+        });
+    });
+
+    // Auto-kache flash message apre 4 sèkond
+    const flash = document.getElementById('flashMsg');
+    if (flash) setTimeout(() => flash.style.opacity = '0', 4000);
+
+    // ✅ MODAL PHOTO — loje foto aktyèl nan modal preview
+    const sidebarImg    = document.getElementById('sidebarAvatarImg');
+    const sidebarInit   = document.getElementById('sidebarAvatarInitial');
+    const modalPreview  = document.getElementById('modalAvatarPreview');
+
+    if (sidebarImg && sidebarImg.src) {
+        // Gen yon foto — montre l nan modal
+        modalPreview.innerHTML = '<img src="' + sidebarImg.src + '" alt="Preview">';
+    } else if (sidebarInit) {
+        // Pa gen foto — montre inisyal
+        modalPreview.textContent = sidebarInit.textContent;
+    }
+
+    // Lè fichye chwazi — montre preview
+    document.getElementById('photoFileInput').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+            alert('Fichier trop grand — maximum 5 MB');
+            this.value = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            modalPreview.innerHTML = '<img src="' + e.target.result + '" alt="Preview">';
+            document.getElementById('confirmBtn').classList.add('visible');
+        };
+        reader.readAsDataURL(file);
+    });
+});
+
+function openPhotoModal() {
+    document.getElementById('photoModalBackdrop').classList.add('active');
+}
+function closePhotoModal() {
+    document.getElementById('photoModalBackdrop').classList.remove('active');
+    // Reset si pa te submèt
+    document.getElementById('photoFileInput').value = '';
+    document.getElementById('confirmBtn').classList.remove('visible');
+    // Re-mete foto orijinal nan preview
+    const sidebarImg  = document.getElementById('sidebarAvatarImg');
+    const sidebarInit = document.getElementById('sidebarAvatarInitial');
+    const modalPreview = document.getElementById('modalAvatarPreview');
+    if (sidebarImg && sidebarImg.complete && sidebarImg.naturalWidth > 0) {
+        modalPreview.innerHTML = '<img src="' + sidebarImg.src + '" alt="Preview">';
+    } else if (sidebarInit) {
+        modalPreview.textContent = sidebarInit.textContent;
+    }
+}
+// Klike deyò modal pou fèmen l
+document.getElementById('photoModalBackdrop')?.addEventListener('click', function(e) {
+    if (e.target === this) closePhotoModal();
+});
+</script>
+</body>
+</html>

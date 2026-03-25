@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centre d'aide — TicketLine</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; }
+
+        /* NAV */
+        .top-nav {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 40px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .nav-brand { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800;
+            color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .nav-brand i { color: #4e73df; }
+        .btn-back { background: rgba(78,115,223,0.15); color: #4e73df; border: 1px solid rgba(78,115,223,0.3);
+            padding: 8px 20px; border-radius: 8px; text-decoration: none; font-size: 0.9rem;
+            transition: all .2s; }
+        .btn-back:hover { background: #4e73df; color: #fff; }
+
+        /* HERO */
+        .hero {
+            background: linear-gradient(135deg, #1a1f35 0%, #0f1117 100%);
+            padding: 80px 40px 60px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .hero h1 { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800;
+            background: linear-gradient(135deg, #fff, #4e73df); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; margin-bottom: 16px; }
+        .hero p { color: #94a3b8; font-size: 1.1rem; max-width: 600px; margin: 0 auto 32px; }
+        .search-box {
+            max-width: 500px; margin: 0 auto;
+            display: flex; gap: 10px;
+        }
+        .search-box input {
+            flex: 1; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+            color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 0.95rem; outline: none;
+        }
+        .search-box input::placeholder { color: #64748b; }
+        .search-box button { background: #4e73df; color: #fff; border: none;
+            padding: 12px 22px; border-radius: 10px; cursor: pointer; transition: .2s; }
+        .search-box button:hover { background: #3a5bc7; }
+
+        /* CONTENT */
+        .content { max-width: 1100px; margin: 0 auto; padding: 60px 24px; }
+
+        /* CATEGORIES */
+        .categories-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px; margin-bottom: 60px;
+        }
+        .cat-card {
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; padding: 28px 24px; text-align: center;
+            cursor: pointer; transition: all .3s;
+        }
+        .cat-card:hover { background: rgba(78,115,223,0.1); border-color: rgba(78,115,223,0.4);
+            transform: translateY(-4px); }
+        .cat-icon { width: 56px; height: 56px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin: 0 auto 16px; }
+        .cat-card h4 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+            color: #fff; margin-bottom: 8px; }
+        .cat-card p { color: #64748b; font-size: 0.85rem; }
+
+        /* FAQ */
+        .section-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700;
+            color: #fff; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+        .section-title i { color: #4e73df; }
+
+        .faq-item {
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; margin-bottom: 12px; overflow: hidden;
+        }
+        .faq-question {
+            padding: 18px 24px; cursor: pointer; display: flex;
+            justify-content: space-between; align-items: center;
+            font-weight: 500; color: #e2e8f0; transition: background .2s;
+        }
+        .faq-question:hover { background: rgba(78,115,223,0.08); }
+        .faq-question i { color: #4e73df; transition: transform .3s; font-size: 0.85rem; }
+        .faq-question.open i { transform: rotate(180deg); }
+        .faq-answer {
+            display: none; padding: 0 24px 18px;
+            color: #94a3b8; line-height: 1.7; font-size: 0.93rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .faq-answer.show { display: block; padding-top: 16px; }
+
+        /* FOOTER */
+        .page-footer {
+            background: rgba(255,255,255,0.03);
+            border-top: 1px solid rgba(255,255,255,0.07);
+            text-align: center; padding: 32px;
+            color: #475569; font-size: 0.88rem;
+        }
+        .page-footer a { color: #4e73df; text-decoration: none; }
+        .page-footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <a th:href="@{/homeUser}" href="#" class="nav-brand">
+        <i class="fas fa-ticket-alt"></i> TicketLine
+    </a>
+    <a th:href="@{/homeUser}" href="#" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</nav>
+
+<div class="hero">
+    <h1><i class="fas fa-life-ring" style="font-size:2rem;"></i> Centre d'aide</h1>
+    <p>Comment pouvons-nous vous aider aujourd'hui ? Trouvez rapidement une réponse à vos questions.</p>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Rechercher une question...">
+        <button onclick="searchFaq()"><i class="fas fa-search"></i></button>
+    </div>
+</div>
+
+<div class="content">
+
+    <!-- Catégories -->
+    <div class="categories-grid">
+        <div class="cat-card" onclick="filterFaq('compte')">
+            <div class="cat-icon" style="background:rgba(78,115,223,0.15);color:#4e73df;">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <h4>Mon Compte</h4>
+            <p>Profil, mot de passe, photo</p>
+        </div>
+        <div class="cat-card" onclick="filterFaq('billet')">
+            <div class="cat-icon" style="background:rgba(72,187,120,0.15);color:#48bb78;">
+                <i class="fas fa-ticket-alt"></i>
+            </div>
+            <h4>Billets & Tickets</h4>
+            <p>Achat, remboursement, QR code</p>
+        </div>
+        <div class="cat-card" onclick="filterFaq('evenement')">
+            <div class="cat-icon" style="background:rgba(237,137,54,0.15);color:#ed8936;">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <h4>Évènements</h4>
+            <p>Informations, annulation</p>
+        </div>
+        <div class="cat-card" onclick="filterFaq('paiement')">
+            <div class="cat-icon" style="background:rgba(159,122,234,0.15);color:#9f7aea;">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <h4>Paiement</h4>
+            <p>Modes de paiement, sécurité</p>
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <h2 class="section-title"><i class="fas fa-question-circle"></i> Questions fréquentes</h2>
+
+    <div id="faqList">
+
+        <div class="faq-item" data-cat="compte">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                Comment modifier ma photo de profil ?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                Rendez-vous sur votre tableau de bord, cliquez sur votre photo de profil ou sur le bouton
+                <strong>« Changer photo »</strong>. Vous pouvez télécharger une image depuis votre appareil
+                (JPG, PNG, GIF — max. 5 MB) ou coller un lien URL d'une image en ligne.
+            </div>
+        </div>
+
+        <div class="faq-item" data-cat="compte">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                Comment changer mon mot de passe ?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                Allez dans <strong>Mon Profil</strong> depuis le menu latéral. Dans la section sécurité,
+                entrez votre mot de passe actuel puis votre nouveau mot de passe. Confirmez et enregistrez.
+            </div>
+        </div>
+
+        <div class="faq-item" data-cat="billet">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                Comment récupérer mon billet après achat ?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                Après votre achat, rendez-vous dans <strong>Mes Billets Achetés</strong>. Vous y trouverez
+                tous vos billets avec leur QR code. Vous pouvez les télécharger ou les présenter directement
+                depuis l'application.
+            </div>
+        </div>
+
+        <div class="faq-item" data-cat="billet">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                Puis-je obtenir un remboursement ?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                Les remboursements sont possibles jusqu'à <strong>48h avant l'évènement</strong>.
+                Contactez notre support via la page <em>Nous contacter</em> en mentionnant votre
+                numéro de commande.
+            </div>
+        </div>
+
+        <div class="faq-item" data-cat="evenement">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                Que faire si un évènement est annulé ?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                En cas d'annulation, vous serez notifié par e-mail. Le remboursement est automatique
+                sous <strong>5 à 7 jours ouvrables</strong> sur votre moyen de paiement d'origine.
+            </div>
+        </div>
+
+        <div class="faq-item" data-cat="paiement">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                Quels modes de paiement sont acceptés ?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                Nous acceptons les cartes bancaires (Visa, Mastercard), MonCash et les virements locaux.
+                Tous les paiements sont sécurisés par chiffrement SSL.
+            </div>
+        </div>
+
+        <div class="faq-item" data-cat="paiement">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                Mon paiement a échoué, que faire ?
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="faq-answer">
+                Vérifiez que votre carte est activée pour les paiements en ligne et que le solde est
+                suffisant. Si le problème persiste, contactez votre banque ou essayez un autre moyen
+                de paiement. Notre support reste disponible pour vous aider.
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Contact rapide -->
+    <div style="margin-top:60px; background:rgba(78,115,223,0.08); border:1px solid rgba(78,115,223,0.2);
+                border-radius:16px; padding:40px; text-align:center;">
+        <i class="fas fa-headset" style="font-size:2.5rem;color:#4e73df;margin-bottom:16px;display:block;"></i>
+        <h3 style="font-family:'Syne',sans-serif;font-size:1.4rem;color:#fff;margin-bottom:10px;">
+            Vous n'avez pas trouvé votre réponse ?
+        </h3>
+        <p style="color:#94a3b8;margin-bottom:24px;">Notre équipe est disponible pour vous aider.</p>
+        <a th:href="@{/contact}" href="contact.html"
+           style="background:#4e73df;color:#fff;padding:12px 32px;border-radius:10px;
+                  text-decoration:none;font-weight:600;transition:.2s;"
+           onmouseover="this.style.background='#3a5bc7'"
+           onmouseout="this.style.background='#4e73df'">
+            <i class="fas fa-envelope"></i> Nous contacter
+        </a>
+    </div>
+
+</div>
+
+<footer class="page-footer">
+    <p>&copy; <span id="yr"></span> TicketLine &nbsp;•&nbsp;
+        <a th:href="@{/aide}">Centre d'aide</a> &nbsp;•&nbsp;
+        <a th:href="@{/contact}">Nous contacter</a> &nbsp;•&nbsp;
+        <a th:href="@{/confidentialite}">Confidentialité</a>
+    </p>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+function toggleFaq(el) {
+    el.classList.toggle('open');
+    const ans = el.nextElementSibling;
+    ans.classList.toggle('show');
+}
+
+function filterFaq(cat) {
+    document.querySelectorAll('.faq-item').forEach(item => {
+        item.style.display = (cat === 'all' || item.dataset.cat === cat) ? 'block' : 'none';
+    });
+}
+
+function searchFaq() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.faq-item').forEach(item => {
+        const txt = item.textContent.toLowerCase();
+        item.style.display = txt.includes(q) ? 'block' : 'none';
+    });
+}
+
+document.getElementById('searchInput').addEventListener('keyup', e => {
+    if (e.key === 'Enter') searchFaq();
+    if (e.target.value === '') document.querySelectorAll('.faq-item').forEach(i => i.style.display = 'block');
+});
+</script>
+</body>
+</html>

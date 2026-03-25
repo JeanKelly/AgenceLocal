@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramètres — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .page-wrapper { margin-left: 260px; padding: 32px; min-height: 100vh; }
+
+        .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+        .page-header h1 { font-size: 24px; font-weight: 800; color: var(--text1); display: flex; align-items: center; gap: 10px; }
+        .page-header p  { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+        .settings-layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+
+        /* NAV LATÉRAL */
+        .settings-nav {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            position: sticky;
+            top: 24px;
+        }
+        .settings-nav-title {
+            padding: 14px 18px;
+            font-size: 11px; font-weight: 700;
+            color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .settings-nav-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 18px;
+            font-size: 13px; font-weight: 600;
+            color: var(--text2);
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .settings-nav-item:hover { color: var(--text1); background: rgba(66,153,225,0.06); }
+        .settings-nav-item.active { color: #4299e1; border-left-color: #4299e1; background: rgba(66,153,225,0.08); }
+        .settings-nav-item i { width: 16px; text-align: center; }
+
+        /* CARDS */
+        .settings-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .settings-card-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .sh-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 16px;
+        }
+        .sh-icon.blue   { background: rgba(66,153,225,0.15);  color: #4299e1; }
+        .sh-icon.green  { background: rgba(72,187,120,0.15);  color: #48bb78; }
+        .sh-icon.purple { background: rgba(159,122,234,0.15); color: #9f7aea; }
+        .sh-icon.orange { background: rgba(237,137,54,0.15);  color: #ed8936; }
+        .sh-title { font-size: 15px; font-weight: 700; color: var(--text1); }
+        .sh-sub   { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+        .settings-card-body { padding: 24px; }
+
+        /* FORM */
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .form-row.full { grid-template-columns: 1fr; }
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        .form-group label {
+            font-size: 11px; font-weight: 700;
+            color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 11px 14px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            color: var(--text1); font-size: 14px;
+            font-family: 'Outfit', sans-serif;
+            outline: none; transition: border 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66,153,225,0.12);
+        }
+        .form-group textarea { resize: vertical; min-height: 90px; }
+        .input-hint { font-size: 11px; color: var(--text2); margin-top: 4px; }
+
+        /* TOGGLE */
+        .toggle-list { display: flex; flex-direction: column; gap: 0; }
+        .toggle-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .toggle-item:last-child { border-bottom: none; }
+        .toggle-left { display: flex; align-items: center; gap: 12px; }
+        .toggle-item-icon {
+            width: 36px; height: 36px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center; font-size: 14px;
+        }
+        .toggle-label  { font-size: 14px; font-weight: 600; color: var(--text1); }
+        .toggle-sub    { font-size: 12px; color: var(--text2); margin-top: 2px; }
+        .toggle-switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute; inset: 0;
+            background: var(--border); border-radius: 26px;
+            cursor: pointer; transition: 0.3s;
+        }
+        .toggle-slider::before {
+            content: ''; position: absolute;
+            height: 18px; width: 18px; left: 4px; bottom: 4px;
+            background: white; border-radius: 50%; transition: 0.3s;
+        }
+        .toggle-switch input:checked + .toggle-slider { background: #48bb78; }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+        /* BOUTONS */
+        .card-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 22px; border-radius: 10px;
+            font-size: 14px; font-weight: 600;
+            cursor: pointer; border: none;
+            font-family: 'Outfit', sans-serif; text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.88; }
+        .btn-primary   { background: linear-gradient(135deg,#4299e1,#3182ce); color: white; }
+        .btn-success   { background: linear-gradient(135deg,#48bb78,#38a169); color: white; }
+        .btn-secondary { background: var(--border); color: var(--text2); }
+        .btn-danger    { background: rgba(245,101,101,0.12); border: 1px solid rgba(245,101,101,0.2); color: #f56565; }
+
+        .save-hint { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+
+        /* ALERT */
+        .alert { display: flex; align-items: center; gap: 10px; padding: 13px 18px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; font-weight: 500; }
+        .alert-success { background: rgba(72,187,120,0.12); border: 1px solid rgba(72,187,120,0.3); color: #48bb78; }
+
+        @media (max-width: 900px) {
+            .page-wrapper { margin-left: 0; padding: 16px; }
+            .settings-layout { grid-template-columns: 1fr; }
+            .settings-nav { position: static; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-icon"><i class="fas fa-ticket-alt"></i></div>
+        <div><h1>TicketLine</h1><span class="admin-badge">ADMIN</span></div>
+    </div>
+    <div class="user-info" th:if="${user}">
+        <div class="user-avatar-sidebar">
+            <img th:if="${user.profileImage != null and user.profileImage != ''}"
+                 th:src="@{${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}}"
+                 alt="Profil" onerror="this.style.display='none'">
+            <span th:if="${user.profileImage == null or user.profileImage == ''}"
+                  th:text="${user.username != null ? #strings.substring(user.username,0,1).toUpperCase() : 'A'}">A</span>
+        </div>
+        <div class="user-name" th:text="${user.username}">Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/homeAdmin}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+            <li class="nav-item"><a th:href="@{/admin/agences}" class="nav-link"><i class="fas fa-building"></i> Agences</a></li>
+            <div class="admin-section">
+                <div class="admin-section-title">Administration</div>
+                <li class="nav-item"><a th:href="@{/admin/evenements}" class="nav-link"><i class="fas fa-calendar-plus"></i> Évènements</a></li>
+                <li class="nav-item"><a th:href="@{/admin/agents}" class="nav-link"><i class="fas fa-user-tie"></i> Agents</a></li>
+                <li class="nav-item"><a th:href="@{/admin/rapports}" class="nav-link"><i class="fas fa-chart-bar"></i> Rapports</a></li>
+                <li class="nav-item"><a th:href="@{/admin/utilisateurs}" class="nav-link"><i class="fas fa-users"></i> Utilisateurs</a></li>
+            </div>
+            <li class="nav-item"><a th:href="@{/statistiques}" class="nav-link"><i class="fas fa-chart-pie"></i> Statistiques</a></li>
+            <li class="nav-item"><a th:href="@{/parametres}" class="nav-link active"><i class="fas fa-sliders-h"></i> Paramètres</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/logout}" class="nav-link" style="color:#f56565;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+        </ul>
+    </div>
+</aside>
+
+<div class="page-wrapper">
+
+    <div class="page-header">
+        <div>
+            <h1><i class="fas fa-sliders-h" style="color:#9f7aea;"></i> Paramètres</h1>
+            <p>Configurez les paramètres généraux du système TicketLine</p>
+        </div>
+        <a th:href="@{/homeAdmin}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Retour</a>
+    </div>
+
+    <div th:if="${param.success}" class="alert alert-success">
+        <i class="fas fa-check-circle"></i> Paramètres enregistrés avec succès !
+    </div>
+
+    <div class="settings-layout">
+
+        <!-- NAV LATÉRAL -->
+        <div class="settings-nav">
+            <div class="settings-nav-title">Navigation</div>
+            <a href="#agence" class="settings-nav-item active"><i class="fas fa-building"></i> Agence</a>
+            <a href="#notifications" class="settings-nav-item"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="#securite" class="settings-nav-item"><i class="fas fa-shield-alt"></i> Sécurité</a>
+            <a href="#apparence" class="settings-nav-item"><i class="fas fa-palette"></i> Apparence</a>
+        </div>
+
+        <!-- CONTENU -->
+        <div>
+
+            <!-- AGENCE -->
+            <div class="settings-card" id="agence">
+                <div class="settings-card-header">
+                    <div class="sh-icon blue"><i class="fas fa-building"></i></div>
+                    <div>
+                        <div class="sh-title">Informations de l'Agence</div>
+                        <div class="sh-sub">Nom, contact et coordonnées officielles</div>
+                    </div>
+                </div>
+                <div class="settings-card-body">
+                    <form th:action="@{/parametres/enregistrer}" method="post">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-building"></i> Nom de l'agence *</label>
+                                <input type="text" name="nomAgence" placeholder="Ex: TicketLine Pétion-Ville" required>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-envelope"></i> Email agence *</label>
+                                <input type="email" name="emailAgence" placeholder="contact@agence.ht" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-phone"></i> Téléphone</label>
+                                <input type="text" name="telephone" placeholder="+509 XXXX-XXXX">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-globe"></i> Site web</label>
+                                <input type="text" name="siteWeb" placeholder="https://www.agence.ht">
+                            </div>
+                        </div>
+                        <div class="form-row full">
+                            <div class="form-group">
+                                <label><i class="fas fa-map-marker-alt"></i> Adresse</label>
+                                <input type="text" name="adresse" placeholder="Rue, Ville, Pays">
+                            </div>
+                        </div>
+                        <div class="card-footer" style="padding:16px 0 0; border-top: 1px solid var(--border); margin-top:8px;">
+                            <span class="save-hint"><i class="fas fa-info-circle"></i> Les modifications seront appliquées immédiatement</span>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Enregistrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            <div class="settings-card" id="notifications">
+                <div class="settings-card-header">
+                    <div class="sh-icon orange"><i class="fas fa-bell"></i></div>
+                    <div>
+                        <div class="sh-title">Notifications</div>
+                        <div class="sh-sub">Gérer les alertes et notifications système</div>
+                    </div>
+                </div>
+                <div class="settings-card-body">
+                    <div class="toggle-list">
+                        <div class="toggle-item">
+                            <div class="toggle-left">
+                                <div class="toggle-item-icon sh-icon blue"><i class="fas fa-ticket-alt"></i></div>
+                                <div>
+                                    <div class="toggle-label">Nouvelles ventes</div>
+                                    <div class="toggle-sub">Recevoir une alerte à chaque vente de ticket</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <div class="toggle-left">
+                                <div class="toggle-item-icon sh-icon purple"><i class="fas fa-calendar-alt"></i></div>
+                                <div>
+                                    <div class="toggle-label">Rappels d'évènements</div>
+                                    <div class="toggle-sub">Alerte 24h avant chaque évènement</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <div class="toggle-left">
+                                <div class="toggle-item-icon sh-icon green"><i class="fas fa-user-plus"></i></div>
+                                <div>
+                                    <div class="toggle-label">Nouveaux agents</div>
+                                    <div class="toggle-sub">Notifier lors de l'ajout d'un agent</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECURITE -->
+            <div class="settings-card" id="securite">
+                <div class="settings-card-header">
+                    <div class="sh-icon green"><i class="fas fa-shield-alt"></i></div>
+                    <div>
+                        <div class="sh-title">Sécurité</div>
+                        <div class="sh-sub">Mot de passe et accès administrateur</div>
+                    </div>
+                </div>
+                <div class="settings-card-body">
+                    <form th:action="@{/parametres/changer-mot-de-passe}" method="post">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-lock"></i> Mot de passe actuel</label>
+                                <input type="password" name="ancienMotDePasse" placeholder="••••••••">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-key"></i> Nouveau mot de passe</label>
+                                <input type="password" name="nouveauMotDePasse" placeholder="••••••••">
+                                <span class="input-hint">Minimum 8 caractères</span>
+                            </div>
+                        </div>
+                        <div class="card-footer" style="padding:16px 0 0; border-top: 1px solid var(--border); margin-top:8px;">
+                            <span class="save-hint"><i class="fas fa-exclamation-triangle" style="color:#ed8936;"></i> Vous serez déconnecté après le changement</span>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-lock"></i> Changer le mot de passe
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- APPARENCE -->
+            <div class="settings-card" id="apparence">
+                <div class="settings-card-header">
+                    <div class="sh-icon purple"><i class="fas fa-palette"></i></div>
+                    <div>
+                        <div class="sh-title">Apparence</div>
+                        <div class="sh-sub">Thème et préférences d'affichage</div>
+                    </div>
+                </div>
+                <div class="settings-card-body">
+                    <div class="toggle-list">
+                        <div class="toggle-item">
+                            <div class="toggle-left">
+                                <div class="toggle-item-icon sh-icon purple"><i class="fas fa-moon"></i></div>
+                                <div>
+                                    <div class="toggle-label">Mode sombre</div>
+                                    <div class="toggle-sub">Interface sombre pour moins de fatigue visuelle</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="darkModeToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-item">
+                            <div class="toggle-left">
+                                <div class="toggle-item-icon sh-icon blue"><i class="fas fa-compress-alt"></i></div>
+                                <div>
+                                    <div class="toggle-label">Sidebar compacte</div>
+                                    <div class="toggle-sub">Réduire la largeur du menu latéral</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <p>&copy; <span id="currentYear"></span> TicketLine — Paramètres système.</p>
+    </footer>
+</div>
+
+<script>
+const saved = localStorage.getItem('theme') || 'dark';
+document.body.setAttribute('data-theme', saved);
+document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+// Dark mode toggle
+const darkToggle = document.getElementById('darkModeToggle');
+darkToggle.checked = saved === 'dark';
+darkToggle.addEventListener('change', () => {
+    const theme = darkToggle.checked ? 'dark' : 'light';
+    document.body.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+});
+
+// Smooth scroll nav
+document.querySelectorAll('.settings-nav-item').forEach(item => {
+    item.addEventListener('click', function(e) {
+        document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+    });
+});
+</script>
+</body>
+</html>

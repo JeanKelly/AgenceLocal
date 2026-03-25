@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion — TicketLine Agence Locale</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- Styles personnalisés -->
+    <link rel="stylesheet" th:href="@{/css/login.css}" href="login.css">
+</head>
+<body>
+
+<div class="card">
+    <h3>🏢 Information Agence</h3>
+
+    <p><strong>Nom:</strong> <span th:text="${agence.nomAgence}"></span></p>
+    <p><strong>Adresse:</strong> <span th:text="${agence.adresseAgence}"></span></p>
+    <p><strong>Email:</strong> <span th:text="${agence.emailAgence}"></span></p>
+    <p><strong>Téléphone:</strong> <span th:text="${agence.telephoneAgence}"></span></p>
+    <p><strong>Site Web:</strong> <span th:text="${agence.siteWebAgence}"></span></p>
+
+    <hr>
+
+    <h4>👤 Propriétaire</h4>
+    <p>
+        <span th:text="${agence.nomProprietaire}"></span>
+        <span th:text="${agence.prenomProprietaire}"></span>
+    </p>
+    <p><strong>Email:</strong> <span th:text="${agence.emailProprietaire}"></span></p>
+    <p><strong>Téléphone:</strong> <span th:text="${agence.telephoneProprietaire}"></span></p>
+</div>
+ 
+<div class="card">
+    <h3>👨‍💼 Liste des Agents (<span th:text="${totalAgents}"></span>)</h3>
+
+    <table>
+        <tr>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Téléphone</th>
+        </tr>
+
+        <tr th:each="agent : ${agents}">
+            <td th:text="${agent.nom + ' ' + agent.prenom}"></td>
+            <td th:text="${agent.email}"></td>
+            <td th:text="${agent.telephone}"></td>
+        </tr>
+    </table>
+</div>    
+    
+<div class="card">
+    <h3>🎟️ Événements (<span th:text="${totalEvents}"></span>)</h3>
+
+    <div th:each="event : ${events}">
+        <p>
+            <strong th:text="${event.nom}"></strong>
+            — <span th:text="${event.dateDebut}"></span>
+        </p>
+    </div>
+</div>    
+        
+</body>
+</html>
+    

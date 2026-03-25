@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tickets — TicketLine Admin</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .page-wrapper { margin-left: 260px; padding: 32px; min-height: 100vh; }
+        .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+        .page-header h1 { font-size: 24px; font-weight: 700; color: var(--text1); display: flex; align-items: center; gap: 10px; }
+        .page-header p  { font-size: 14px; color: var(--text2); margin-top: 3px; }
+
+        .mini-stats { display: flex; gap: 14px; margin-bottom: 24px; }
+        .mini-stat { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 14px; }
+        .mini-stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .mini-stat-icon.blue   { background: rgba(66,153,225,0.15); color: #4299e1; }
+        .mini-stat-icon.green  { background: rgba(72,187,120,0.15); color: #48bb78; }
+        .mini-stat-icon.orange { background: rgba(237,137,54,0.15); color: #ed8936; }
+        .mini-stat h3 { font-size: 22px; font-weight: 800; color: var(--text1); line-height: 1; }
+        .mini-stat p  { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+        .alert { display: flex; align-items: center; gap: 10px; padding: 13px 18px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; font-weight: 500; }
+        .alert-success { background: rgba(72,187,120,0.12); border: 1px solid rgba(72,187,120,0.3); color: #48bb78; }
+        .alert-error   { background: rgba(245,101,101,0.12); border: 1px solid rgba(245,101,101,0.3); color: #f56565; }
+
+        /* SEARCH */
+        .toolbar { display: flex; gap: 10px; margin-bottom: 18px; align-items: center; }
+        .search-input { flex: 1; max-width: 320px; padding: 9px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--text1); font-size: 13px; font-family: 'Outfit', sans-serif; outline: none; }
+        .search-input:focus { border-color: #4299e1; }
+
+        /* TABLE */
+        .table-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { background: rgba(255,255,255,0.03); }
+        th { padding: 13px 16px; font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.6px; text-align: left; border-bottom: 1px solid var(--border); }
+        td { padding: 13px 16px; font-size: 14px; color: var(--text1); border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+        .id-badge { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4299e1; background: rgba(66,153,225,0.1); padding: 3px 8px; border-radius: 5px; }
+        .montant  { font-weight: 700; color: #48bb78; font-family: 'JetBrains Mono', monospace; }
+        .qty-badge { background: rgba(237,137,54,0.12); color: #ed8936; padding: 3px 8px; border-radius: 5px; font-weight: 700; font-size: 13px; }
+
+        .btn-sm { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; font-family: 'Outfit', sans-serif; transition: opacity 0.2s; }
+        .btn-sm:hover { opacity: 0.85; }
+        .btn-view { background: rgba(66,153,225,0.12); color: #4299e1; }
+
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; font-family: 'Outfit', sans-serif; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-secondary { background: var(--border); color: var(--text2); }
+
+        .empty-state { text-align: center; padding: 70px 40px; }
+        .empty-state i { font-size: 56px; opacity: 0.12; display: block; margin-bottom: 16px; }
+        .empty-state h3 { color: var(--text1); margin-bottom: 8px; }
+        .empty-state p  { color: var(--text2); font-size: 14px; }
+
+        @media (max-width: 768px) { .page-wrapper { margin-left: 0; padding: 16px; } .mini-stats { flex-direction: column; } }
+    </style>
+</head>
+<body data-theme="dark">
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-icon"><i class="fas fa-ticket-alt"></i></div>
+        <div><h1>TicketLine</h1><span class="admin-badge">ADMIN</span></div>
+    </div>
+    <div class="user-info" th:if="${user}">
+        <div class="user-avatar-sidebar">
+            <img th:if="${user.profileImage != null and user.profileImage != ''}"
+                 th:src="@{${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}}"
+                 alt="Profil" onerror="this.style.display='none'">
+            <span th:if="${user.profileImage == null or user.profileImage == ''}"
+                  th:text="${user.username != null ? #strings.substring(user.username,0,1).toUpperCase() : 'A'}">A</span>
+        </div>
+        <div class="user-name" th:text="${user.username}">Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/admin/homeAdmin}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+            <li class="nav-item"><a th:href="@{/admin/agences}" class="nav-link"><i class="fas fa-building"></i> Agences</a></li>
+            <li class="nav-item"><a th:href="@{/admin/tickets}" class="nav-link active"><i class="fas fa-ticket-alt"></i> Tous les Tickets</a></li>
+            <div class="admin-section">
+                <div class="admin-section-title">Administration</div>
+                <li class="nav-item"><a th:href="@{/admin/evenements}" class="nav-link"><i class="fas fa-calendar-plus"></i> Gérer Évènements</a></li>
+                <li class="nav-item"><a th:href="@{/admin/categories}" class="nav-link"><i class="fas fa-tags"></i> Catégories</a></li>
+                <li class="nav-item"><a th:href="@{/admin/agents}" class="nav-link"><i class="fas fa-user-tie"></i> Agents</a></li>
+            </div>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/logout}" class="nav-link" style="color:#f56565;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+        </ul>
+    </div>
+</aside>
+
+<div class="page-wrapper">
+
+    <div class="page-header">
+        <div>
+            <h1><i class="fas fa-ticket-alt" style="color:#4299e1;"></i> Tous les Tickets</h1>
+            <p>Historique complet de toutes les ventes de tickets</p>
+        </div>
+        <a th:href="@{/admin/homeAdmin}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Tableau de bord</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${successMessage}"></span></div>
+    <div th:if="${errorMessage}"   class="alert alert-error">  <i class="fas fa-exclamation-circle"></i><span th:text="${errorMessage}"></span></div>
+
+    <!-- STATS -->
+    <div class="mini-stats">
+        <div class="mini-stat">
+            <div class="mini-stat-icon blue"><i class="fas fa-receipt"></i></div>
+            <div><h3 th:text="${totalVentes}">0</h3><p>Total ventes</p></div>
+        </div>
+        <div class="mini-stat">
+            <div class="mini-stat-icon orange"><i class="fas fa-ticket-alt"></i></div>
+            <div><h3 th:text="${totalTickets}">0</h3><p>Tickets vendus</p></div>
+        </div>
+        <div class="mini-stat">
+            <div class="mini-stat-icon green"><i class="fas fa-money-bill-wave"></i></div>
+            <div>
+                <h3 th:text="${#numbers.formatDecimal(totalRevenu, 1, 'COMMA', 0, 'POINT') + ' HTG'}">0 HTG</h3>
+                <p>Revenu total</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+        <input type="text" class="search-input" id="searchInput"
+               placeholder="🔍 Rechercher par évènement ou agent...">
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card" th:if="${ventes != null and not #lists.isEmpty(ventes)}">
+        <table id="ventesTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Évènement</th>
+                    <th>Agent</th>
+                    <th>Quantité</th>
+                    <th>Prix unitaire</th>
+                    <th>Montant total</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="vente : ${ventes}"
+                    th:data-search="${(vente.evenement != null ? vente.evenement.titre : '') + ' ' + (vente.user != null ? vente.user.username : '')}">
+                    <td><span class="id-badge" th:text="'#' + ${vente.id}">#1</span></td>
+                    <td>
+                        <div style="font-weight:600;" th:text="${vente.evenement != null ? (vente.evenement.titre != null ? vente.evenement.titre : vente.evenement.nom) : '—'}">—</div>
+                        <div style="font-size:11px;color:var(--text2);" th:text="${vente.evenement != null ? vente.evenement.categorie : ''}">—</div>
+                    </td>
+                    <td th:text="${vente.user != null ? vente.user.username : '—'}">—</td>
+                    <td><span class="qty-badge" th:text="${vente.nombreTicket}">0</span></td>
+                    <td style="font-family:'JetBrains Mono',monospace;font-size:13px;"
+                        th:text="${vente.prixVenteUnitaire != null ? vente.prixVenteUnitaire + ' HTG' : '—'}">—</td>
+                    <td><span class="montant" th:text="${vente.montantTotal != null ? vente.montantTotal + ' HTG' : '—'}">—</span></td>
+                    <td style="font-size:12px;color:var(--text2);"
+                        th:text="${vente.dateVente != null ? #temporals.format(vente.dateVente,'dd/MM/yyyy HH:mm') : '—'}">—</td>
+                    <td>
+                        <a th:href="@{/admin/tickets/{id}(id=${vente.id})}" class="btn-sm btn-view">
+                            <i class="fas fa-eye"></i> Voir
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- EMPTY -->
+    <div class="table-card" th:if="${ventes == null or #lists.isEmpty(ventes)}">
+        <div class="empty-state">
+            <i class="fas fa-ticket-alt"></i>
+            <h3>Aucune vente enregistrée</h3>
+            <p>Les ventes effectuées par les agents apparaîtront ici.</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const saved = localStorage.getItem('theme') || 'dark';
+document.body.setAttribute('data-theme', saved);
+
+document.getElementById('searchInput')?.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#ventesTable tbody tr').forEach(row => {
+        row.style.display = (row.dataset.search || '').toLowerCase().includes(q) ? '' : 'none';
+    });
+});
+</script>
+</body>
+</html>

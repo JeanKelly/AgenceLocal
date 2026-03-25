@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Évènement — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .page-wrapper { margin-left: 260px; padding: 32px; min-height: 100vh; }
+        .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+        .page-header h1 { font-size: 24px; font-weight: 700; color: var(--text1); display: flex; align-items: center; gap: 10px; }
+        .page-header p  { font-size: 14px; color: var(--text2); margin-top: 3px; }
+
+        .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+        .form-card-header { padding: 18px 28px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+        .section-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .section-icon.blue   { background: rgba(66,153,225,0.15); color: #4299e1; }
+        .section-icon.green  { background: rgba(72,187,120,0.15); color: #48bb78; }
+        .section-icon.orange { background: rgba(237,137,54,0.15); color: #ed8936; }
+        .form-card-header h3 { font-size: 15px; font-weight: 700; color: var(--text1); }
+        .form-card-header p  { font-size: 12px; color: var(--text2); }
+
+        .form-body { padding: 24px 28px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 10px 14px; background: var(--bg); border: 1.5px solid var(--border);
+            border-radius: 8px; color: var(--text1); font-size: 14px;
+            font-family: 'Outfit', sans-serif; outline: none; transition: border 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66,153,225,0.12);
+        }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+
+        .toggle-row { display: flex; align-items: center; gap: 14px; }
+        .toggle-label { font-size: 14px; font-weight: 600; color: var(--text1); }
+        .toggle-sub   { font-size: 12px; color: var(--text2); }
+        .toggle-switch { position: relative; width: 46px; height: 26px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 26px; cursor: pointer; transition: 0.3s; }
+        .toggle-slider::before { content: ''; position: absolute; height: 18px; width: 18px; left: 4px; bottom: 4px; background: white; border-radius: 50%; transition: 0.3s; }
+        .toggle-switch input:checked + .toggle-slider { background: #48bb78; }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+        .photo-preview { width: 100%; height: 160px; border-radius: 10px; border: 2px dashed var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--bg); margin-top: 8px; }
+        .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-preview-placeholder { text-align: center; color: var(--text2); font-size: 13px; }
+        .photo-preview-placeholder i { font-size: 32px; opacity: 0.3; display: block; margin-bottom: 8px; }
+
+        .btn-row { display: flex; gap: 12px; padding: 20px 28px; border-top: 1px solid var(--border); }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; font-family: 'Outfit', sans-serif; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-primary   { background: linear-gradient(135deg,#4299e1,#3182ce); color: white; }
+        .btn-secondary { background: var(--border); color: var(--text2); }
+
+        .alert { display: flex; align-items: center; gap: 10px; padding: 13px 18px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; font-weight: 500; }
+        .alert-success { background: rgba(72,187,120,0.12); border: 1px solid rgba(72,187,120,0.3); color: #48bb78; }
+        .alert-error   { background: rgba(245,101,101,0.12); border: 1px solid rgba(245,101,101,0.3); color: #f56565; }
+
+        /* Badge ID */
+        .event-id-badge {
+            font-family: 'JetBrains Mono', monospace; font-size: 11px;
+            background: rgba(66,153,225,0.12); color: #4299e1;
+            padding: 4px 10px; border-radius: 6px; font-weight: 600;
+        }
+
+        @media (max-width: 768px) { .page-wrapper { margin-left: 0; padding: 16px; } .form-grid, .form-grid.cols-3 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body data-theme="dark">
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-icon"><i class="fas fa-ticket-alt"></i></div>
+        <div><h1>TicketLine</h1><span class="admin-badge">ADMIN</span></div>
+    </div>
+    <div class="user-info" th:if="${user}">
+        <div class="user-avatar-sidebar">
+            <img th:if="${user.profileImage != null and user.profileImage != ''}"
+                 th:src="@{${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}}"
+                 alt="Profil" onerror="this.style.display='none'">
+            <span th:if="${user.profileImage == null or user.profileImage == ''}"
+                  th:text="${user.username != null ? #strings.substring(user.username,0,1).toUpperCase() : 'A'}">A</span>
+        </div>
+        <div class="user-name" th:text="${user.username}">Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/admin/homeAdmin}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+            <li class="nav-item"><a th:href="@{/admin/evenements}" class="nav-link active"><i class="fas fa-calendar-plus"></i> Gérer Évènements</a></li>
+            <li class="nav-item"><a th:href="@{/admin/agents}" class="nav-link"><i class="fas fa-user-tie"></i> Agents</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/logout}" class="nav-link" style="color:#f56565;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+        </ul>
+    </div>
+</aside>
+
+<div class="page-wrapper">
+
+    <div class="page-header">
+        <div>
+            <h1>
+                <i class="fas fa-edit" style="color:#ed8936;"></i> Modifier Évènement
+                <span class="event-id-badge" th:text="'#' + ${evenement.id}">#ID</span>
+            </h1>
+            <p th:text="'Modification de : ' + (${evenement.titre} != null ? ${evenement.titre} : ${evenement.nom})">Modification</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <a th:href="@{/admin/evenements/details/{id}(id=${evenement.id})}" class="btn btn-secondary">
+                <i class="fas fa-eye"></i> Voir détails
+            </a>
+            <a th:href="@{/admin/evenements}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${successMessage}"></span></div>
+    <div th:if="${errorMessage}"   class="alert alert-error">  <i class="fas fa-exclamation-circle"></i><span th:text="${errorMessage}"></span></div>
+
+    <form th:action="@{/admin/evenements/modifier/{id}(id=${evenement.id})}" th:object="${evenement}" method="post">
+
+        <!-- INFOS GÉNÉRALES -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="section-icon blue"><i class="fas fa-info-circle"></i></div>
+                <div><h3>Informations générales</h3><p>Titre, description et catégorie</p></div>
+            </div>
+            <div class="form-body">
+                <div class="form-grid" style="margin-bottom:16px;">
+                    <div class="form-group full">
+                        <label><i class="fas fa-heading"></i> Titre de l'évènement *</label>
+                        <input type="text" th:field="*{titre}" required />
+                    </div>
+                    <div class="form-group full">
+                        <label><i class="fas fa-align-left"></i> Description</label>
+                        <textarea th:field="*{description}"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-tags"></i> Catégorie *</label>
+                        <select th:field="*{categorie}" required>
+                            <option value="">-- Choisir --</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}"
+                                    th:text="${cat}"
+                                    th:selected="${cat == evenement.categorie}">Catégorie</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-image"></i> URL Photo</label>
+                        <input type="text" th:field="*{photoUrl}"
+                               oninput="previewPhoto(this.value)" />
+                    </div>
+                </div>
+                <div class="photo-preview" id="photoPreview">
+                    <img id="previewImg"
+                         th:src="${evenement.photoUrl != null and evenement.photoUrl != '' ? evenement.photoUrl : ''}"
+                         th:style="${evenement.photoUrl != null and evenement.photoUrl != '' ? '' : 'display:none'}"
+                         alt="Preview">
+                    <div class="photo-preview-placeholder" id="previewPlaceholder"
+                         th:style="${evenement.photoUrl != null and evenement.photoUrl != '' ? 'display:none' : ''}">
+                        <i class="fas fa-image"></i>
+                        <span>Aucune photo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DATES & TICKETS -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="section-icon orange"><i class="fas fa-calendar"></i></div>
+                <div><h3>Dates & Tickets</h3><p>Période et capacité</p></div>
+            </div>
+            <div class="form-body">
+                <div class="form-grid cols-3">
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-check"></i> Date de début *</label>
+                        <input type="date" th:field="*{dateDebut}" required />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-times"></i> Date de fin</label>
+                        <input type="date" th:field="*{dateFin}" />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-ticket-alt"></i> Nombre de tickets</label>
+                        <input type="number" th:field="*{nombreTickets}" min="0" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRIX -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="section-icon green"><i class="fas fa-money-bill-wave"></i></div>
+                <div><h3>Prix</h3><p>Prix d'achat et de vente</p></div>
+            </div>
+            <div class="form-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-arrow-down" style="color:#f56565;"></i> Prix d'achat (HTG)</label>
+                        <input type="number" th:field="*{prixAchat}" step="0.01" min="0" />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-arrow-up" style="color:#48bb78;"></i> Prix de vente (HTG)</label>
+                        <input type="number" th:field="*{prixVente}" step="0.01" min="0" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATUT -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="section-icon green"><i class="fas fa-toggle-on"></i></div>
+                <div><h3>Statut</h3></div>
+            </div>
+            <div class="form-body">
+                <div class="toggle-row">
+                    <label class="toggle-switch">
+                        <input type="checkbox" th:field="*{actif}" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <div>
+                        <div class="toggle-label">Évènement actif</div>
+                        <div class="toggle-sub">Les agents peuvent vendre des tickets si activé</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Enregistrer les modifications
+            </button>
+            <a th:href="@{/admin/evenements}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+const saved = localStorage.getItem('theme') || 'dark';
+document.body.setAttribute('data-theme', saved);
+
+function previewPhoto(url) {
+    const img = document.getElementById('previewImg');
+    const ph  = document.getElementById('previewPlaceholder');
+    if (url && url.startsWith('http')) {
+        img.src = url; img.style.display = 'block'; ph.style.display = 'none';
+        img.onerror = () => { img.style.display = 'none'; ph.style.display = ''; };
+    } else {
+        img.style.display = 'none'; ph.style.display = '';
+    }
+}
+</script>
+</body>
+</html>

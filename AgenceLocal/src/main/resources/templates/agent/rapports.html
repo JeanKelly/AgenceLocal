@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Rapports — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        body{font-family:'Outfit',sans-serif;}
+        .page-wrapper{margin-left:260px;padding:32px;min-height:100vh;}
+        .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;}
+        .page-header h1{font-size:24px;font-weight:800;color:var(--text1);}
+        .page-header p{font-size:14px;color:var(--text2);margin-top:4px;}
+
+        .stats-hero{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+        .hero-stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;}
+        .hero-stat-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 12px;}
+        .hero-stat-icon.teal  {background:rgba(13,148,136,0.15);color:#0d9488;}
+        .hero-stat-icon.green {background:rgba(72,187,120,0.15);color:#48bb78;}
+        .hero-stat-icon.orange{background:rgba(237,137,54,0.15);color:#ed8936;}
+        .hero-stat-icon.purple{background:rgba(159,122,234,0.15);color:#9f7aea;}
+        .hero-stat-val{font-size:28px;font-weight:800;color:var(--text1);margin-bottom:4px;}
+        .hero-stat-label{font-size:12px;color:var(--text2);}
+
+        .report-section{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;}
+        .report-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+        .rh-icon{width:38px;height:38px;border-radius:10px;background:rgba(13,148,136,0.15);color:#0d9488;display:flex;align-items:center;justify-content:center;}
+        .rh-title{font-size:15px;font-weight:700;color:var(--text1);}
+        .rh-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+
+        table.rt{width:100%;border-collapse:collapse;}
+        table.rt th{padding:11px 18px;text-align:left;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02);}
+        table.rt td{padding:13px 18px;font-size:13px;color:var(--text1);border-bottom:1px solid rgba(255,255,255,0.04);}
+        table.rt tr:last-child td{border-bottom:none;}
+        table.rt tr:hover td{background:rgba(13,148,136,0.04);}
+        .montant-cell{font-family:'JetBrains Mono',monospace;font-weight:700;color:#48bb78;}
+
+        .btn-back{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:10px;background:var(--border);color:var(--text2);border:none;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;font-family:'Outfit',sans-serif;}
+        .btn-back:hover{color:var(--text1);}
+        .btn-pdf{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:8px;background:linear-gradient(135deg,#1e40af,#1d4ed8);color:white;text-decoration:none;font-size:11px;font-weight:700;}
+        .btn-pdf:hover{opacity:0.88;color:white;}
+
+        @media(max-width:900px){.page-wrapper{margin-left:0;padding:16px;}.stats-hero{grid-template-columns:repeat(2,1fr);}}
+    </style>
+</head>
+<body data-theme="dark">
+<button class="mobile-menu-toggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon" style="background:linear-gradient(135deg,#0d9488,#0891b2);"><i class="fas fa-ticket-alt"></i></div>
+            <div><h1>TicketLine</h1><span class="admin-badge" style="background:rgba(13,148,136,0.2);color:#0d9488;">AGENT</span></div>
+        </div>
+        <div class="user-info" th:if="${agent}">
+            <div class="user-avatar-sidebar" style="background:linear-gradient(135deg,#0d9488,#0891b2);">
+                <img th:if="${agent.user != null and agent.user.profileImage != null and agent.user.profileImage != ''}"
+                     th:src="${agent.user.profileImage.startsWith('/') ? agent.user.profileImage : '/' + agent.user.profileImage}"
+                     alt="Photo" onerror="this.style.display='none'">
+                <span th:if="${agent.user == null or agent.user.profileImage == null or agent.user.profileImage == ''}"
+                      th:text="${agent.prenom != null ? #strings.substring(agent.prenom,0,1).toUpperCase() : 'A'}">A</span>
+            </div>
+            <div class="user-name" th:text="${agent.prenom != null ? agent.prenom + ' ' + (agent.nom != null ? agent.nom : '') : 'Agent'}">Agent</div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li class="nav-item"><a th:href="@{/homeAgent}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+                <div class="admin-section">
+                    <div class="admin-section-title">Tickets</div>
+                    <li class="nav-item"><a th:href="@{/agent/vendre}" class="nav-link"><i class="fas fa-cash-register"></i> Vendre un Ticket</a></li>
+                    <li class="nav-item"><a th:href="@{/agent/transactions}" class="nav-link"><i class="fas fa-receipt"></i> Mes Transactions</a></li>
+                    <li class="nav-item"><a th:href="@{/agent/rapports}" class="nav-link active"><i class="fas fa-chart-line"></i> Mes Rapports</a></li>
+                </div>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul class="nav-list">
+                <li class="nav-item"><a th:href="@{/logout}" class="nav-link" style="color:#f56565;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-wrapper" style="margin-left:0;">
+            <div class="page-header">
+                <div>
+                    <h1>📊 Mes Rapports</h1>
+                    <p th:if="${agent}" th:text="'Rapport de performance de ' + ${agent.prenom != null ? agent.prenom + ' ' + (agent.nom != null ? agent.nom : '') : 'Agent'}">Rapport</p>
+                </div>
+                <a th:href="@{/homeAgent}" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
+            </div>
+
+            <!-- STATS HERO -->
+            <div class="stats-hero">
+                <div class="hero-stat">
+                    <div class="hero-stat-icon teal"><i class="fas fa-receipt"></i></div>
+                    <div class="hero-stat-val" th:text="${totalVentes != null ? totalVentes : '0'}">0</div>
+                    <div class="hero-stat-label">Total ventes</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-icon green"><i class="fas fa-money-bill-wave"></i></div>
+                    <div class="hero-stat-val" th:text="${totalRevenu != null ? totalRevenu + ' HTG' : '0 HTG'}">0</div>
+                    <div class="hero-stat-label">Revenus générés</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-icon orange"><i class="fas fa-ticket-alt"></i></div>
+                    <div class="hero-stat-val" th:text="${totalTickets != null ? totalTickets : '0'}">0</div>
+                    <div class="hero-stat-label">Tickets vendus</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-icon purple"><i class="fas fa-sun"></i></div>
+                    <div class="hero-stat-val" th:text="${ventesJour != null ? ventesJour : '0'}">0</div>
+                    <div class="hero-stat-label">Ventes aujourd'hui</div>
+                </div>
+            </div>
+
+            <!-- TABLEAU VENTES -->
+            <div class="report-section">
+                <div class="report-header">
+                    <div class="rh-icon"><i class="fas fa-list"></i></div>
+                    <div>
+                        <div class="rh-title">Détail des ventes</div>
+                        <div class="rh-sub" th:text="${ventes != null ? #lists.size(ventes) + ' vente(s)' : '0 vente'}">0 vente</div>
+                    </div>
+                </div>
+                <div th:if="${ventes != null and not #lists.isEmpty(ventes)}">
+                    <table class="rt">
+                        <thead>
+                            <tr><th>#</th><th>Évènement</th><th>Qté</th><th>Prix unit.</th><th>Total</th><th>Date</th><th>PDF</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="v : ${ventes}">
+                                <td style="color:var(--text2);font-size:12px;" th:text="'#' + ${v.id}">#1</td>
+                                <td style="font-weight:600;" th:text="${v.evenement != null ? v.evenement.titre : '—'}">—</td>
+                                <td th:text="${v.nombreTicket != null ? v.nombreTicket : '0'}">0</td>
+                                <td style="font-family:'JetBrains Mono',monospace;" th:text="${v.prixVenteUnitaire != null ? v.prixVenteUnitaire + ' HTG' : '—'}">—</td>
+                                <td class="montant-cell" th:text="${v.montantTotal != null ? v.montantTotal + ' HTG' : '—'}">—</td>
+                                <td th:text="${v.dateVente != null ? #temporals.format(v.dateVente,'dd/MM/yyyy') : '—'}">—</td>
+                                <td><a th:href="@{/tickets/{id}/pdf(id=${v.id})}" class="btn-pdf"><i class="fas fa-download"></i> PDF</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${ventes == null or #lists.isEmpty(ventes)}"
+                     style="text-align:center;padding:50px;color:var(--text2);">
+                    <i class="fas fa-chart-line" style="font-size:44px;opacity:0.1;display:block;margin-bottom:12px;"></i>
+                    Aucune vente enregistrée pour le moment.
+                </div>
+            </div>
+
+            <footer class="main-footer" style="margin-top:28px;">
+                <p>&copy; <span id="currentYear"></span> TicketLine — Rapport agent</p>
+            </footer>
+        </div>
+    </main>
+</div>
+<script>
+document.body.setAttribute('data-theme', localStorage.getItem('theme') || 'dark');
+document.getElementById('currentYear').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

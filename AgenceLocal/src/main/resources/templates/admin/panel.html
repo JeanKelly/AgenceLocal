@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panneau Admin — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .page-wrapper { margin-left: 260px; padding: 32px; min-height: 100vh; }
+
+        /* HERO BANNER */
+        .panel-hero {
+            background: linear-gradient(135deg, #1a1e2e 0%, #2d3561 100%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px 40px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .panel-hero::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 220px; height: 220px;
+            border-radius: 50%;
+            background: rgba(66,153,225,0.08);
+        }
+        .panel-hero::after {
+            content: '';
+            position: absolute;
+            bottom: -40px; left: 30%;
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            background: rgba(159,122,234,0.06);
+        }
+        .hero-text h1 { font-size: 26px; font-weight: 800; color: var(--text1); margin-bottom: 6px; }
+        .hero-text p  { font-size: 14px; color: var(--text2); }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px; border-radius: 20px;
+            background: rgba(66,153,225,0.15); color: #4299e1;
+            font-size: 12px; font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-hero {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 22px; border-radius: 12px;
+            font-size: 14px; font-weight: 600;
+            cursor: pointer; border: none;
+            font-family: 'Outfit', sans-serif;
+            text-decoration: none; transition: opacity 0.2s;
+        }
+        .btn-hero:hover { opacity: 0.88; }
+        .btn-hero.blue   { background: linear-gradient(135deg,#4299e1,#3182ce); color: white; }
+        .btn-hero.purple { background: linear-gradient(135deg,#9f7aea,#805ad5); color: white; }
+        .btn-hero.outline { background: transparent; border: 1.5px solid var(--border); color: var(--text2); }
+
+        /* STATS RAPIDES */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .qs-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex; align-items: center; gap: 14px;
+            transition: border-color 0.2s;
+        }
+        .qs-card:hover { border-color: rgba(66,153,225,0.3); }
+        .qs-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+        .qs-icon.blue   { background: rgba(66,153,225,0.15);  color: #4299e1; }
+        .qs-icon.green  { background: rgba(72,187,120,0.15);  color: #48bb78; }
+        .qs-icon.purple { background: rgba(159,122,234,0.15); color: #9f7aea; }
+        .qs-icon.orange { background: rgba(237,137,54,0.15);  color: #ed8936; }
+        .qs-icon.red    { background: rgba(245,101,101,0.15); color: #f56565; }
+        .qs-val  { font-size: 22px; font-weight: 800; color: var(--text1); }
+        .qs-label{ font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+        /* SECTIONS GRILLE */
+        .sections-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .panel-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .panel-section:hover { border-color: rgba(66,153,225,0.25); transform: translateY(-2px); }
+
+        .section-head {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .section-head-icon {
+            width: 42px; height: 42px; border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 17px;
+        }
+        .section-head-icon.blue   { background: rgba(66,153,225,0.15);  color: #4299e1; }
+        .section-head-icon.green  { background: rgba(72,187,120,0.15);  color: #48bb78; }
+        .section-head-icon.purple { background: rgba(159,122,234,0.15); color: #9f7aea; }
+        .section-head-icon.orange { background: rgba(237,137,54,0.15);  color: #ed8936; }
+        .section-head-icon.red    { background: rgba(245,101,101,0.15); color: #f56565; }
+        .section-head-title { font-size: 15px; font-weight: 700; color: var(--text1); }
+        .section-head-sub   { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+        .section-body { padding: 18px 22px; }
+
+        .action-list { display: flex; flex-direction: column; gap: 8px; }
+        .action-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 11px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            text-decoration: none;
+            transition: border-color 0.2s, background 0.2s;
+            cursor: pointer;
+        }
+        .action-item:hover { border-color: rgba(66,153,225,0.3); background: rgba(66,153,225,0.05); }
+        .action-item-left { display: flex; align-items: center; gap: 10px; }
+        .action-item-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px;
+        }
+        .action-item-label { font-size: 13px; font-weight: 600; color: var(--text1); }
+        .action-item-desc  { font-size: 11px; color: var(--text2); margin-top: 1px; }
+        .action-item-arrow { color: var(--text2); font-size: 12px; }
+
+        /* DANGER ZONE */
+        .danger-zone {
+            background: rgba(245,101,101,0.05);
+            border: 1px solid rgba(245,101,101,0.2);
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 28px;
+        }
+        .danger-zone-title {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 14px; font-weight: 700; color: #f56565;
+            margin-bottom: 14px;
+        }
+        .danger-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-danger {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 18px; border-radius: 9px;
+            font-size: 13px; font-weight: 600;
+            cursor: pointer; font-family: 'Outfit', sans-serif;
+            text-decoration: none; transition: opacity 0.2s;
+            background: rgba(245,101,101,0.12);
+            border: 1px solid rgba(245,101,101,0.3);
+            color: #f56565;
+        }
+        .btn-danger:hover { opacity: 0.8; background: rgba(245,101,101,0.2); }
+
+        /* ACTIVITY LOG */
+        .log-item {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .log-item:last-child { border-bottom: none; }
+        .log-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            margin-top: 5px; flex-shrink: 0;
+        }
+        .log-dot.green  { background: #48bb78; }
+        .log-dot.blue   { background: #4299e1; }
+        .log-dot.orange { background: #ed8936; }
+        .log-dot.red    { background: #f56565; }
+        .log-text  { font-size: 13px; color: var(--text1); }
+        .log-time  { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; font-family: 'Outfit', sans-serif; }
+        .btn-secondary { background: var(--border); color: var(--text2); }
+
+        @media (max-width: 900px) {
+            .page-wrapper { margin-left: 0; padding: 16px; }
+            .sections-grid { grid-template-columns: 1fr; }
+            .quick-stats { grid-template-columns: 1fr 1fr; }
+            .panel-hero { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-icon"><i class="fas fa-ticket-alt"></i></div>
+        <div><h1>TicketLine</h1><span class="admin-badge">ADMIN</span></div>
+    </div>
+    <div class="user-info" th:if="${user}">
+        <div class="user-avatar-sidebar">
+            <img th:if="${user.profileImage != null and user.profileImage != ''}"
+                 th:src="@{${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}}"
+                 alt="Profil" onerror="this.style.display='none'">
+            <span th:if="${user.profileImage == null or user.profileImage == ''}"
+                  th:text="${user.username != null ? #strings.substring(user.username,0,1).toUpperCase() : 'A'}">A</span>
+        </div>
+        <div class="user-name" th:text="${user.username}">Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/homeAdmin}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+            <li class="nav-item"><a th:href="@{/admin/agences}" class="nav-link"><i class="fas fa-building"></i> Agences</a></li>
+            <li class="nav-item"><a th:href="@{/admin/tickets}" class="nav-link"><i class="fas fa-ticket-alt"></i> Tous les Tickets</a></li>
+            <div class="admin-section">
+                <div class="admin-section-title">Administration</div>
+                <li class="nav-item"><a th:href="@{/admin/evenements}" class="nav-link"><i class="fas fa-calendar-plus"></i> Gérer Évènements</a></li>
+                <li class="nav-item"><a th:href="@{/admin/tickets}" class="nav-link"><i class="fas fa-ticket-alt"></i> Gérer Tickets</a></li>
+                <li class="nav-item"><a th:href="@{/admin/categories}" class="nav-link"><i class="fas fa-tags"></i> Catégories</a></li>
+                <li class="nav-item"><a th:href="@{/admin/agents}" class="nav-link"><i class="fas fa-user-tie"></i> Agents</a></li>
+                <li class="nav-item"><a th:href="@{/admin/rapports}" class="nav-link"><i class="fas fa-chart-bar"></i> Rapports</a></li>
+                <li class="nav-item"><a th:href="@{/admin/utilisateurs}" class="nav-link"><i class="fas fa-users"></i> Utilisateurs</a></li>
+                <li class="nav-item"><a th:href="@{/admin/panel}" class="nav-link active"><i class="fas fa-cog"></i> Panneau Admin</a></li>
+            </div>
+            <li class="nav-item"><a th:href="@{/statistiques}" class="nav-link"><i class="fas fa-chart-pie"></i> Statistiques</a></li>
+            <li class="nav-item"><a th:href="@{/parametres}" class="nav-link"><i class="fas fa-sliders-h"></i> Paramètres</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/aide}" class="nav-link"><i class="fas fa-question-circle"></i> Aide</a></li>
+            <li class="nav-item"><a th:href="@{/logout}" class="nav-link" style="color:#f56565;" id="logoutLink"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+        </ul>
+    </div>
+</aside>
+
+<div class="page-wrapper">
+
+    <!-- HERO -->
+    <div class="panel-hero">
+        <div class="hero-text">
+            <div class="hero-badge"><i class="fas fa-shield-alt"></i> Accès Administrateur</div>
+            <h1>⚙️ Panneau d'Administration</h1>
+            <p th:if="${user}" th:text="'Connecté en tant que ' + ${user.username} + ' — Contrôle total du système TicketLine'">Contrôle total du système</p>
+        </div>
+        <div class="hero-actions">
+            <a th:href="@{/homeAdmin}" class="btn-hero blue"><i class="fas fa-home"></i> Tableau de bord</a>
+            <a th:href="@{/admin/rapports}" class="btn-hero purple"><i class="fas fa-chart-bar"></i> Rapports</a>
+            <a th:href="@{/logout}" class="btn-hero outline" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+        </div>
+    </div>
+
+    <!-- STATS RAPIDES -->
+    <div class="quick-stats">
+        <div class="qs-card">
+            <div class="qs-icon blue"><i class="fas fa-users"></i></div>
+            <div>
+                <div class="qs-val" th:text="${totalUsers != null ? totalUsers : '—'}">—</div>
+                <div class="qs-label">Utilisateurs</div>
+            </div>
+        </div>
+        <div class="qs-card">
+            <div class="qs-icon green"><i class="fas fa-user-tie"></i></div>
+            <div>
+                <div class="qs-val" th:text="${totalAgents != null ? totalAgents : '—'}">—</div>
+                <div class="qs-label">Agents</div>
+            </div>
+        </div>
+        <div class="qs-card">
+            <div class="qs-icon purple"><i class="fas fa-calendar-alt"></i></div>
+            <div>
+                <div class="qs-val" th:text="${totalEvents != null ? totalEvents : '—'}">—</div>
+                <div class="qs-label">Évènements</div>
+            </div>
+        </div>
+        <div class="qs-card">
+            <div class="qs-icon orange"><i class="fas fa-ticket-alt"></i></div>
+            <div>
+                <div class="qs-val" th:text="${totalVentes != null ? totalVentes : '—'}">—</div>
+                <div class="qs-label">Tickets vendus</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTIONS -->
+    <div class="sections-grid">
+
+        <!-- ITILIZATÈ -->
+        <div class="panel-section">
+            <div class="section-head">
+                <div class="section-head-icon blue"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="section-head-title">Gestion des Utilisateurs</div>
+                    <div class="section-head-sub">Agents, clients et administrateurs</div>
+                </div>
+            </div>
+            <div class="section-body">
+                <div class="action-list">
+                    <a th:href="@{/admin/utilisateurs}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon blue"><i class="fas fa-list"></i></div>
+                            <div>
+                                <div class="action-item-label">Tous les utilisateurs</div>
+                                <div class="action-item-desc">Voir et gérer tous les comptes</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                    <a th:href="@{/admin/agents}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon green"><i class="fas fa-user-tie"></i></div>
+                            <div>
+                                <div class="action-item-label">Gérer les Agents</div>
+                                <div class="action-item-desc">Ajouter, modifier, supprimer</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                    <a th:href="@{/admin/agents/add}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon purple"><i class="fas fa-user-plus"></i></div>
+                            <div>
+                                <div class="action-item-label">Nouvel Agent</div>
+                                <div class="action-item-desc">Créer un nouveau compte agent</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- EVENEMENTS -->
+        <div class="panel-section">
+            <div class="section-head">
+                <div class="section-head-icon purple"><i class="fas fa-calendar-alt"></i></div>
+                <div>
+                    <div class="section-head-title">Gestion des Évènements</div>
+                    <div class="section-head-sub">Créer et gérer les évènements</div>
+                </div>
+            </div>
+            <div class="section-body">
+                <div class="action-list">
+                    <a th:href="@{/admin/evenements}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon purple"><i class="fas fa-list"></i></div>
+                            <div>
+                                <div class="action-item-label">Tous les évènements</div>
+                                <div class="action-item-desc">Voir, activer, désactiver</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                    <a th:href="@{/admin/evenements/creer}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon green"><i class="fas fa-plus-circle"></i></div>
+                            <div>
+                                <div class="action-item-label">Créer un évènement</div>
+                                <div class="action-item-desc">Nouvel évènement avec photo</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                    <a th:href="@{/admin/categories}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon orange"><i class="fas fa-tags"></i></div>
+                            <div>
+                                <div class="action-item-label">Catégories</div>
+                                <div class="action-item-desc">Gérer les catégories d'évènements</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- AGENCES -->
+        <div class="panel-section">
+            <div class="section-head">
+                <div class="section-head-icon orange"><i class="fas fa-building"></i></div>
+                <div>
+                    <div class="section-head-title">Gestion des Agences</div>
+                    <div class="section-head-sub">Informations et configuration</div>
+                </div>
+            </div>
+            <div class="section-body">
+                <div class="action-list">
+                    <a th:href="@{/admin/agences}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon orange"><i class="fas fa-building"></i></div>
+                            <div>
+                                <div class="action-item-label">Mon Agence</div>
+                                <div class="action-item-desc">Voir et modifier les infos</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                    <a th:href="@{/admin/tickets}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon blue"><i class="fas fa-ticket-alt"></i></div>
+                            <div>
+                                <div class="action-item-label">Tickets de l'agence</div>
+                                <div class="action-item-desc">Voir tous les tickets vendus</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- RAPÒ AK STATISTIK -->
+        <div class="panel-section">
+            <div class="section-head">
+                <div class="section-head-icon green"><i class="fas fa-chart-bar"></i></div>
+                <div>
+                    <div class="section-head-title">Rapports &amp; Statistiques</div>
+                    <div class="section-head-sub">Analyser les performances</div>
+                </div>
+            </div>
+            <div class="section-body">
+                <div class="action-list">
+                    <a th:href="@{/admin/rapports}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon green"><i class="fas fa-chart-line"></i></div>
+                            <div>
+                                <div class="action-item-label">Rapports généraux</div>
+                                <div class="action-item-desc">Agents, événements, utilisateurs</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                    <a th:href="@{/statistiques}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon purple"><i class="fas fa-chart-pie"></i></div>
+                            <div>
+                                <div class="action-item-label">Statistiques</div>
+                                <div class="action-item-desc">Vue d'ensemble chiffrée</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                    <a th:href="@{/admin/rapports/generer}" class="action-item">
+                        <div class="action-item-left">
+                            <div class="action-item-icon qs-icon orange"><i class="fas fa-file-export"></i></div>
+                            <div>
+                                <div class="action-item-label">Générer un rapport</div>
+                                <div class="action-item-desc">Exporter les données</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right action-item-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DANGER ZONE -->
+    <div class="danger-zone">
+        <div class="danger-zone-title">
+            <i class="fas fa-exclamation-triangle"></i> Zone Sensible
+        </div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px;">
+            Ces actions sont irréversibles. Procédez avec précaution.
+        </p>
+        <div class="danger-actions">
+            <a th:href="@{/admin/logs}" class="btn-danger">
+                <i class="fas fa-history"></i> Voir les logs système
+            </a>
+            <a th:href="@{/admin/utilisateurs}" class="btn-danger">
+                <i class="fas fa-user-slash"></i> Gérer les accès
+            </a>
+            <a th:href="@{/logout}" class="btn-danger" id="logoutDanger">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion forcée
+            </a>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+        <p>&copy; <span id="currentYear"></span> TicketLine — Panneau d'administration.</p>
+        <div style="margin-top:10px;font-size:0.8rem;opacity:0.6;">
+            Connecté en tant que :
+            <strong th:text="${user != null ? user.username : 'Admin'}">Admin</strong>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+const saved = localStorage.getItem('theme') || 'dark';
+document.body.setAttribute('data-theme', saved);
+document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+document.querySelectorAll('#logoutLink, #logoutBtn, #logoutDanger').forEach(el => {
+    el.addEventListener('click', e => {
+        if (!confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) e.preventDefault();
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendre un Ticket — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        body { font-family:'Outfit',sans-serif; }
+        .page-wrapper { margin-left:260px; padding:32px; min-height:100vh; }
+        .page-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:28px; }
+        .page-header h1 { font-size:24px; font-weight:800; color:var(--text1); display:flex; align-items:center; gap:10px; }
+        .page-header p  { font-size:14px; color:var(--text2); margin-top:4px; }
+
+        .sell-layout { display:grid; grid-template-columns:1fr 360px; gap:24px; align-items:start; }
+
+        /* FORM CARD */
+        .sell-card { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:20px; }
+        .sell-card-header { padding:18px 24px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+        .sch-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; }
+        .sch-icon.teal   { background:rgba(13,148,136,0.15);  color:#0d9488; }
+        .sch-icon.green  { background:rgba(72,187,120,0.15);  color:#48bb78; }
+        .sch-title { font-size:15px; font-weight:700; color:var(--text1); }
+        .sch-sub   { font-size:12px; color:var(--text2); margin-top:2px; }
+        .sell-card-body { padding:24px; }
+
+        /* FORM */
+        .form-group { margin-bottom:18px; }
+        .form-group label { display:block; font-size:11px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+        .form-group select, .form-group input {
+            width:100%; padding:11px 14px;
+            background:var(--bg); border:1.5px solid var(--border);
+            border-radius:10px; color:var(--text1); font-size:14px;
+            font-family:'Outfit',sans-serif; outline:none;
+            transition:border 0.2s, box-shadow 0.2s;
+        }
+        .form-group select:focus, .form-group input:focus {
+            border-color:#0d9488; box-shadow:0 0 0 3px rgba(13,148,136,0.12);
+        }
+
+        /* QTY CONTROL */
+        .qty-control { display:flex; align-items:center; border:1.5px solid var(--border); border-radius:10px; overflow:hidden; width:fit-content; }
+        .qty-btn { width:42px; height:42px; background:var(--bg); border:none; font-size:20px; font-weight:700; color:#0d9488; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.2s; }
+        .qty-btn:hover { background:rgba(13,148,136,0.1); }
+        .qty-input { width:64px; height:42px; border:none; border-left:1px solid var(--border); border-right:1px solid var(--border); text-align:center; font-size:16px; font-weight:700; color:var(--text1); background:var(--card); outline:none; font-family:'Outfit',sans-serif; }
+
+        /* EVENT PREVIEW */
+        .event-preview { background:var(--bg); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:18px; display:none; }
+        .event-preview.visible { display:block; }
+        .event-preview-img { width:100%; height:160px; object-fit:cover; display:block; }
+        .event-preview-placeholder { width:100%; height:160px; background:linear-gradient(135deg,#0d9488,#0891b2); display:flex; align-items:center; justify-content:center; color:white; font-size:48px; opacity:0.6; }
+        .event-preview-body { padding:14px 16px; }
+        .event-preview-cat { font-size:11px; font-weight:700; color:#0d9488; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+        .event-preview-title { font-size:15px; font-weight:800; color:var(--text1); margin-bottom:8px; }
+        .event-preview-row { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text2); margin-bottom:4px; }
+        .event-preview-row i { color:#0d9488; width:14px; }
+        .event-price-big { font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:800; color:#0d9488; margin-top:8px; }
+
+        /* ORDER SUMMARY */
+        .order-summary { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; position:sticky; top:24px; }
+        .order-summary h3 { font-size:16px; font-weight:800; color:var(--text1); margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+        .order-line { display:flex; justify-content:space-between; font-size:14px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.04); color:var(--text1); }
+        .order-line:last-of-type { border-bottom:none; }
+        .order-line-label { color:var(--text2); }
+        .order-line.total { font-weight:800; font-size:16px; padding-top:14px; border-top:2px solid var(--border); margin-top:6px; }
+
+        .btn-confirm {
+            width:100%; padding:14px; margin-top:18px;
+            background:linear-gradient(135deg,#0d9488,#0891b2);
+            color:white; border:none; border-radius:12px;
+            font-family:'Outfit',sans-serif; font-size:15px; font-weight:700;
+            cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+            transition:opacity 0.2s;
+        }
+        .btn-confirm:hover { opacity:0.88; }
+        .btn-confirm:disabled { opacity:0.4; cursor:not-allowed; }
+
+        /* SUCCESS RESULT */
+        .vente-result {
+            background:linear-gradient(135deg,#0f2e2c,#0c2434);
+            border:2px solid rgba(13,148,136,0.4);
+            border-radius:16px; padding:28px; text-align:center; margin-bottom:24px;
+        }
+        .vente-result h3 { font-size:20px; font-weight:800; color:#0d9488; margin-bottom:8px; }
+        .ticket-code-box {
+            font-family:'JetBrains Mono',monospace; font-size:16px; font-weight:700;
+            background:var(--card); border:1.5px solid rgba(13,148,136,0.3);
+            border-radius:10px; padding:12px 20px;
+            letter-spacing:2px; color:#0d9488;
+            display:inline-block; margin:14px auto;
+        }
+        .btn-pdf {
+            display:inline-flex; align-items:center; gap:8px;
+            padding:12px 24px; background:linear-gradient(135deg,#1e40af,#1d4ed8);
+            color:white; border-radius:12px; font-weight:700; font-size:14px;
+            text-decoration:none; transition:opacity 0.2s;
+        }
+        .btn-pdf:hover { opacity:0.88; color:white; }
+
+        /* ALERT */
+        .alert-msg { padding:12px 16px; border-radius:10px; font-size:14px; font-weight:500; display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+        .alert-success { background:rgba(13,148,136,0.1); border:1px solid rgba(13,148,136,0.3); color:#0d9488; }
+        .alert-error   { background:rgba(245,101,101,0.1); border:1px solid rgba(245,101,101,0.2); color:#f56565; }
+
+        .btn-back { display:inline-flex; align-items:center; gap:7px; padding:10px 20px; border-radius:10px; background:var(--border); color:var(--text2); border:none; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; font-family:'Outfit',sans-serif; transition:background 0.2s; }
+        .btn-back:hover { background:rgba(255,255,255,0.1); color:var(--text1); }
+
+        @media(max-width:900px) { .page-wrapper{margin-left:0;padding:16px;} .sell-layout{grid-template-columns:1fr;} .order-summary{position:static;} }
+    </style>
+</head>
+<body data-theme="dark">
+
+<button class="mobile-menu-toggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon" style="background:linear-gradient(135deg,#0d9488,#0891b2);"><i class="fas fa-ticket-alt"></i></div>
+            <div><h1>TicketLine</h1><span class="admin-badge" style="background:rgba(13,148,136,0.2);color:#0d9488;">AGENT</span></div>
+        </div>
+        <div class="user-info" th:if="${agent}">
+            <div class="user-avatar-sidebar" style="background:linear-gradient(135deg,#0d9488,#0891b2);border-color:rgba(13,148,136,0.4);">
+                <img th:if="${agent.user != null and agent.user.profileImage != null and agent.user.profileImage != ''}"
+                     th:src="${agent.user.profileImage.startsWith('/') ? agent.user.profileImage : '/' + agent.user.profileImage}"
+                     alt="Photo" onerror="this.style.display='none'">
+                <span th:if="${agent.user == null or agent.user.profileImage == null or agent.user.profileImage == ''}"
+                      th:text="${agent.prenom != null ? #strings.substring(agent.prenom,0,1).toUpperCase() : 'A'}">A</span>
+            </div>
+            <div class="user-name" th:text="${agent.prenom != null ? agent.prenom + ' ' + (agent.nom != null ? agent.nom : '') : 'Agent'}">Agent</div>
+        </div>
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li class="nav-item"><a th:href="@{/homeAgent}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+                <div class="admin-section">
+                    <div class="admin-section-title">Tickets</div>
+                    <li class="nav-item"><a th:href="@{/agent/vendre}" class="nav-link active"><i class="fas fa-cash-register"></i> Vendre un Ticket</a></li>
+                    <li class="nav-item"><a th:href="@{/agent/transactions}" class="nav-link"><i class="fas fa-receipt"></i> Mes Transactions</a></li>
+                    <li class="nav-item"><a th:href="@{/agent/rapports}" class="nav-link"><i class="fas fa-chart-line"></i> Mes Rapports</a></li>
+                </div>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <ul class="nav-list">
+                <li class="nav-item"><a th:href="@{/logout}" class="nav-link" style="color:#f56565;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-wrapper" style="margin-left:0;">
+
+            <div class="page-header">
+                <div>
+                    <h1><i class="fas fa-cash-register" style="color:#0d9488;"></i> Vendre un Ticket</h1>
+                    <p>Sélectionnez un évènement et vendez des tickets à vos clients</p>
+                </div>
+                <a th:href="@{/homeAgent}" class="btn-back"><i class="fas fa-arrow-left"></i> Retour</a>
+            </div>
+
+            <!-- MESSAGES -->
+            <div th:if="${successMessage}" class="alert-msg alert-success">
+                <i class="fas fa-check-circle"></i> <span th:text="${successMessage}"></span>
+            </div>
+            <div th:if="${errorMessage}" class="alert-msg alert-error">
+                <i class="fas fa-exclamation-circle"></i> <span th:text="${errorMessage}"></span>
+            </div>
+
+            <!-- RESULT APRE VANT REYISI -->
+            <div class="vente-result" th:if="${venteSuccess != null}">
+                <div style="font-size:48px;margin-bottom:12px;">🎉</div>
+                <h3>Vente confirmée !</h3>
+                <p style="color:var(--text2);margin-bottom:6px;">Code unique du ticket :</p>
+                <div class="ticket-code-box" th:text="${venteSuccess.ticketCode}">CODE</div>
+                <p style="font-size:12px;color:var(--text2);margin:8px 0 16px;">Remettez ce code au client — il sera demandé à l'entrée.</p>
+                <a th:href="@{/tickets/{id}/pdf(id=${venteSuccess.id})}" class="btn-pdf">
+                    <i class="fas fa-download"></i> Télécharger le ticket PDF
+                </a>
+            </div>
+
+            <div class="sell-layout">
+
+                <!-- GAUCHE -->
+                <div>
+                    <!-- Preview evenman seleksyone -->
+                    <div class="event-preview" id="eventPreview">
+                        <div id="previewImgContainer"></div>
+                        <div class="event-preview-body">
+                            <div class="event-preview-cat" id="previewCat">—</div>
+                            <div class="event-preview-title" id="previewTitle">—</div>
+                            <div class="event-preview-row"><i class="fas fa-calendar"></i> <span id="previewDate">—</span></div>
+                            <div class="event-preview-row"><i class="fas fa-ticket-alt"></i> <span id="previewStock">—</span> tickets disponibles</div>
+                            <div class="event-price-big" id="previewPrix">—</div>
+                        </div>
+                    </div>
+
+                    <!-- FORMULAIRE -->
+                    <div class="sell-card">
+                        <div class="sell-card-header">
+                            <div class="sch-icon teal"><i class="fas fa-cash-register"></i></div>
+                            <div>
+                                <div class="sch-title">Nouvelle vente</div>
+                                <div class="sch-sub">Choisissez l'évènement et la quantité</div>
+                            </div>
+                        </div>
+                        <div class="sell-card-body">
+                            <form th:action="@{/agent/vendre}" method="post" id="vendreForm">
+                                <div class="form-group">
+                                    <label><i class="fas fa-calendar-alt"></i> Évènement *</label>
+                                    <select name="evenementId" id="evenementSelect" required onchange="updatePreview(this)">
+                                        <option value="">— Choisir un évènement —</option>
+                                        <option th:each="ev : ${events}"
+                                                th:value="${ev.id}"
+                                                th:text="${ev.titre != null ? ev.titre : ev.nom}"
+                                                th:data-prix="${ev.prixVente != null ? ev.prixVente : 0}"
+                                                th:data-stock="${ev.nombreTickets != null ? ev.nombreTickets : 0}"
+                                                th:data-cat="${ev.categorie != null ? ev.categorie : ''}"
+                                                th:data-date="${ev.dateDebut != null ? #temporals.format(ev.dateDebut,'dd/MM/yyyy') : ''}"
+                                                th:data-photo="${ev.photoUrl != null ? ev.photoUrl : (ev.imageFileName != null ? '/uploads/events/' + ev.imageFileName : '')}"
+                                                th:selected="${evenementSelectionne != null and ev.id == evenementSelectionne.id}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label><i class="fas fa-hashtag"></i> Quantité *</label>
+                                    <div class="qty-control">
+                                        <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+                                        <input type="number" name="quantite" id="qtyInput"
+                                               value="1" min="1" max="999" class="qty-input"
+                                               onchange="updateTotal()">
+                                        <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn-confirm" id="vendreBtn" disabled>
+                                    <i class="fas fa-cash-register"></i> Confirmer la vente
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DROITE — RESUME -->
+                <div class="order-summary">
+                    <h3><i class="fas fa-receipt" style="color:#0d9488;"></i> Résumé</h3>
+                    <div class="order-line">
+                        <span class="order-line-label">Évènement</span>
+                        <span id="sumEvent" style="text-align:right;max-width:160px;font-weight:600;">—</span>
+                    </div>
+                    <div class="order-line">
+                        <span class="order-line-label">Prix unitaire</span>
+                        <span id="sumPrix">—</span>
+                    </div>
+                    <div class="order-line">
+                        <span class="order-line-label">Quantité</span>
+                        <span id="sumQty">1</span>
+                    </div>
+                    <div class="order-line total">
+                        <span class="order-line-label">Total</span>
+                        <span id="sumTotal" style="color:#0d9488;">—</span>
+                    </div>
+
+                    <div style="margin-top:18px;padding:14px;background:var(--bg);border-radius:10px;font-size:12px;color:var(--text2);line-height:1.6;">
+                        <i class="fas fa-info-circle" style="color:#0d9488;margin-right:6px;"></i>
+                        Le code unique du ticket sera généré automatiquement après confirmation.
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('theme') || 'dark';
+    document.body.setAttribute('data-theme', saved);
+
+    const mobileBtn = document.querySelector('.mobile-menu-toggle');
+    const sidebar   = document.querySelector('.sidebar');
+    mobileBtn?.addEventListener('click', () => sidebar.classList.toggle('active'));
+
+    // Si yon evenman pre-seleksyone
+    const sel = document.getElementById('evenementSelect');
+    if (sel && sel.value) updatePreview(sel);
+
+    document.getElementById('vendreForm')?.addEventListener('submit', function() {
+        const btn = document.getElementById('vendreBtn');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement...';
+        btn.disabled = true;
+    });
+});
+
+let currentPrix = 0;
+let currentStock = 999;
+
+function updatePreview(sel) {
+    const opt = sel.options[sel.selectedIndex];
+    if (!opt || !opt.value) {
+        document.getElementById('eventPreview').classList.remove('visible');
+        document.getElementById('vendreBtn').disabled = true;
+        return;
+    }
+
+    const prix  = parseFloat(opt.dataset.prix) || 0;
+    const stock = parseInt(opt.dataset.stock)  || 0;
+    const titre = opt.text;
+    const cat   = opt.dataset.cat   || '—';
+    const date  = opt.dataset.date  || '—';
+    const photo = opt.dataset.photo || '';
+
+    currentPrix  = prix;
+    currentStock = stock;
+
+    // Update preview image
+    const imgContainer = document.getElementById('previewImgContainer');
+    if (photo) {
+        imgContainer.innerHTML = '<img src="' + photo + '" alt="Évènement" class="event-preview-img" onerror="this.style.display=\'none\'">';
+    } else {
+        imgContainer.innerHTML = '<div class="event-preview-placeholder"><i class="fas fa-calendar-alt"></i></div>';
+    }
+
+    document.getElementById('previewCat').textContent   = cat;
+    document.getElementById('previewTitle').textContent = titre;
+    document.getElementById('previewDate').textContent  = date;
+    document.getElementById('previewStock').textContent = stock;
+    document.getElementById('previewPrix').textContent  = prix + ' HTG / ticket';
+    document.getElementById('eventPreview').classList.add('visible');
+
+    // Max quantite = stock disponib
+    document.getElementById('qtyInput').max = stock;
+    if (parseInt(document.getElementById('qtyInput').value) > stock) {
+        document.getElementById('qtyInput').value = stock;
+    }
+
+    // Aktive bouton si stock > 0
+    document.getElementById('vendreBtn').disabled = stock <= 0;
+
+    // Update summary
+    document.getElementById('sumEvent').textContent = titre;
+    document.getElementById('sumPrix').textContent  = prix + ' HTG';
+    updateTotal();
+}
+
+function changeQty(delta) {
+    const input = document.getElementById('qtyInput');
+    let val = parseInt(input.value) + delta;
+    val = Math.max(1, Math.min(val, currentStock));
+    input.value = val;
+    updateTotal();
+}
+
+function updateTotal() {
+    const qty   = parseInt(document.getElementById('qtyInput').value) || 1;
+    const total = (qty * currentPrix).toFixed(2);
+    document.getElementById('sumQty').textContent   = qty;
+    document.getElementById('sumTotal').textContent = total + ' HTG';
+}
+</script>
+</body>
+</html>

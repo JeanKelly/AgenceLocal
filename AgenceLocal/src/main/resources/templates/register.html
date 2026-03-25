@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription — TicketLine Agence Locale</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- Styles personnalisés -->
+    <link rel="stylesheet" th:href="@{/css/register.css}" href="register.css">
+</head>
+<body>
+
+<div class="register-container">
+    <div class="register-card">
+
+        <!-- ══════════════════════════════
+             PANNEAU GAUCHE — Formulaire
+             ══════════════════════════════ -->
+        <div class="register-left">
+
+            <!-- Logo & Brand -->
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h1 class="brand-title">Créer un compte</h1>
+                <p class="brand-subtitle">Rejoignez TicketLine AgenceLocale</p>
+            </div>
+
+            <!-- Message d'erreur serveur (Thymeleaf) -->
+            <div th:if="${errorMessage}" class="alert alert-register" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <!-- Formulaire -->
+            <form th:action="@{/register}" th:object="${user}" method="post"
+                  class="register-form" id="registerForm" novalidate>
+
+                <!-- Nom d'utilisateur -->
+                <div class="mb-3">
+                    <label for="username" class="form-label">
+                        <i class="fas fa-user me-1"></i> Nom d'utilisateur
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user-circle"></i></span>
+                        <input type="text" class="form-control" id="username"
+                               th:field="*{username}"
+                               placeholder="Choisissez un identifiant"
+                               autocomplete="username" required>
+                    </div>
+                    <small class="form-text text-muted">Entre 3 et 30 caractères</small>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label for="email" class="form-label">
+                        <i class="fas fa-envelope me-1"></i> Adresse Email
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-at"></i></span>
+                        <input type="email" class="form-control" id="email"
+                               th:field="*{email}"
+                               placeholder="exemple@domain.com"
+                               autocomplete="email" required>
+                    </div>
+                </div>
+
+                <!-- Mot de passe -->
+                <div class="mb-3">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock me-1"></i> Mot de passe
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-key"></i></span>
+                        <input type="password" class="form-control" id="password"
+                               th:field="*{password}"
+                               placeholder="Créez un mot de passe sécurisé"
+                               autocomplete="new-password" required>
+                        <span class="input-group-text password-toggle" id="togglePassword" title="Afficher / Masquer">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                    <!-- Jauge de force -->
+                    <div class="password-strength">
+                        <span class="strength-label" id="strengthText">Force du mot de passe : —</span>
+                        <div class="strength-meter">
+                            <div class="strength-fill" id="strengthMeter"></div>
+                        </div>
+                    </div>
+                    <p class="password-rules">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Minimum 8 caractères avec majuscules, minuscules et chiffres
+                    </p>
+                </div>
+
+                <!-- Sexe -->
+                <div class="mb-3">
+                    <label for="sexe" class="form-label">
+                        <i class="fas fa-venus-mars me-1"></i> Sexe
+                    </label>
+                    <select class="form-select standalone-select" id="sexe"
+                            th:field="*{sexe}" required>
+                        <option value="" disabled selected>Choisir le sexe</option>
+                        <option value="HOMME">Homme</option>
+                        <option value="FEMME">Femme</option>
+                    </select>
+                </div>
+
+                <!-- Rôle -->
+                <div class="mb-3">
+                    <label for="role" class="form-label">
+                        <i class="fas fa-user-tag me-1"></i> Rôle
+                    </label>
+                    <select class="form-select standalone-select" id="role"
+                            th:field="*{role}" required onchange="showRoleInfo(this.value)">
+                        <option value="" disabled selected>Sélectionnez un rôle</option>
+                        <option value="ROLE_USER">Utilisateur</option>
+                        <option value="ROLE_ADMIN">Administrateur</option>
+                    </select>
+                    <div id="roleInfo" class="role-info d-none"></div>
+                </div>
+
+                <!-- Conditions d'utilisation -->
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="terms" required>
+                    <label class="form-check-label" for="terms">
+                        J'accepte les <a href="#">conditions d'utilisation</a>
+                        et la <a href="#">politique de confidentialité</a>
+                    </label>
+                </div>
+
+                <!-- Bouton submit -->
+                <button type="submit" class="btn-register" id="submitBtn">
+                    <i class="fas fa-user-plus"></i> Créer mon compte
+                </button>
+
+            </form>
+
+            <!-- Lien login -->
+            <div class="login-link">
+                <p>Vous avez déjà un compte ?
+                    <a th:href="@{/login}" href="login.html">Connectez-vous ici</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════
+             PANNEAU DROIT — Présentation
+             ══════════════════════════════ -->
+        <div class="register-right">
+
+            <!-- Bulles décoratives -->
+            <div class="floating-elements" aria-hidden="true">
+                <div class="floating-element" style="width:85px;  height:85px;  top:7%;  left:7%;  animation-delay:0s;"></div>
+                <div class="floating-element" style="width:55px;  height:55px;  top:62%; left:78%; animation-delay:5s;"></div>
+                <div class="floating-element" style="width:42px;  height:42px;  top:80%; left:18%; animation-delay:9s;"></div>
+                <div class="floating-element" style="width:100px; height:100px; top:20%; left:66%; animation-delay:2s;"></div>
+            </div>
+
+            <div class="hero-content">
+
+                <h2 class="welcome-title">
+                    Rejoignez<br>
+                    <span class="highlight">TicketLine</span><br>
+                    aujourd'hui !
+                </h2>
+
+                <p class="welcome-text">
+                    Créez votre compte et accédez à l'espace de commercialisation
+                    des tickets fournis par l'Agence Centrale, en toute simplicité.
+                </p>
+
+                <ul class="feature-list">
+                    <li>
+                        <span class="feature-icon"><i class="fas fa-rocket"></i></span>
+                        Accès immédiat à toutes les fonctionnalités
+                    </li>
+                    <li>
+                        <span class="feature-icon"><i class="fas fa-ticket-alt"></i></span>
+                        Gestion centralisée de vos tickets
+                    </li>
+                    <li>
+                        <span class="feature-icon"><i class="fas fa-calendar-alt"></i></span>
+                        Suivi en temps réel des disponibilités
+                    </li>
+                    <li>
+                        <span class="feature-icon"><i class="fas fa-chart-line"></i></span>
+                        Statistiques et rapports de vente
+                    </li>
+                    <li>
+                        <span class="feature-icon"><i class="fas fa-shield-alt"></i></span>
+                        Sécurité et traçabilité garanties
+                    </li>
+                    <li>
+                        <span class="feature-icon"><i class="fas fa-mobile-alt"></i></span>
+                        Accès multiplateforme (Web &amp; Mobile)
+                    </li>
+                </ul>
+
+                <div class="quote-box">
+                    <p class="quote-text">
+                        La réussite d'une agence repose sur la fluidité de ses outils
+                        et la confiance de ses équipes.
+                    </p>
+                    <p class="quote-author">— Équipe TicketLine</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div><!-- /.register-card -->
+</div><!-- /.register-container -->
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ── Animation d'entrée ──────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+    const card = document.querySelector('.register-card');
+    requestAnimationFrame(() => {
+        card.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+        card.style.opacity    = '1';
+        card.style.transform  = 'translateY(0)';
+    });
+});
+
+/* ── Afficher / Masquer le mot de passe ──────────────────── */
+document.getElementById('togglePassword').addEventListener('click', function () {
+    const pwd  = document.getElementById('password');
+    const icon = this.querySelector('i');
+    const show = pwd.type === 'password';
+    pwd.type = show ? 'text' : 'password';
+    icon.classList.toggle('fa-eye',      !show);
+    icon.classList.toggle('fa-eye-slash', show);
+});
+
+/* ── Force du mot de passe ───────────────────────────────── */
+const strengthColors = ['#e74a3b','#e74a3b','#f6c23e','#4e73df','#1cc88a','#0dcfb8'];
+const strengthLabels = ['—','Très faible','Faible','Moyen','Fort','Très fort'];
+
+document.getElementById('password').addEventListener('input', function () {
+    const v = this.value;
+    let s = 0;
+    if (v.length >= 8)          s++;
+    if (/[A-Z]/.test(v))        s++;
+    if (/[a-z]/.test(v))        s++;
+    if (/[0-9]/.test(v))        s++;
+    if (/[^A-Za-z0-9]/.test(v)) s++;
+
+    const meter = document.getElementById('strengthMeter');
+    meter.style.width           = (s * 20) + '%';
+    meter.style.backgroundColor = strengthColors[s];
+    document.getElementById('strengthText').textContent =
+        'Force du mot de passe : ' + strengthLabels[s];
+});
+
+/* ── Info rôle ───────────────────────────────────────────── */
+function showRoleInfo(role) {
+    const box = document.getElementById('roleInfo');
+    box.classList.remove('d-none', 'warning');
+
+    if (role === 'ROLE_ADMIN') {
+        box.innerHTML = `<i class="fas fa-shield-alt me-2"></i>
+            <strong>Administrateur :</strong> Ce rôle nécessite une validation spéciale.
+            Vous serez redirigé vers une page de vérification après inscription.`;
+        box.classList.add('warning');
+    } else if (role === 'ROLE_USER') {
+        box.innerHTML = `<i class="fas fa-user me-2"></i>
+            <strong>Utilisateur :</strong> Accès standard à toutes les fonctionnalités
+            de la plateforme AgenceLocale.`;
+    } else {
+        box.classList.add('d-none');
+    }
+}
+
+/* ── Validation côté client ──────────────────────────────── */
+document.getElementById('registerForm').addEventListener('submit', function (e) {
+    const username = document.getElementById('username').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const sexe     = document.getElementById('sexe').value;
+    const role     = document.getElementById('role').value;
+    const terms    = document.getElementById('terms').checked;
+
+    document.querySelector('.alert.alert-danger.mt-3')?.remove();
+
+    const errors = [];
+    if (username.length < 3 || username.length > 30)
+        errors.push("Le nom d'utilisateur doit contenir entre 3 et 30 caractères.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+        errors.push("Veuillez entrer une adresse email valide.");
+    if (password.length < 8)
+        errors.push("Le mot de passe doit contenir au moins 8 caractères.");
+    if (!sexe)  errors.push("Veuillez sélectionner votre sexe.");
+    if (!role)  errors.push("Veuillez sélectionner un rôle.");
+    if (!terms) errors.push("Vous devez accepter les conditions d'utilisation.");
+
+    if (errors.length > 0) {
+        e.preventDefault();
+        const div = document.createElement('div');
+        div.className = 'alert alert-danger mt-3 rounded-3';
+        div.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Veuillez corriger les erreurs suivantes :</strong>
+            <ul class="mb-0 mt-1">${errors.map(err => `<li>${err}</li>`).join('')}</ul>`;
+        div.style.cssText = 'opacity:0;transform:translateY(-8px);transition:all .3s ease';
+        this.parentNode.insertBefore(div, this.nextSibling);
+        requestAnimationFrame(() => {
+            div.style.opacity   = '1';
+            div.style.transform = 'translateY(0)';
+        });
+    }
+});
+
+/* ── Micro-interaction bouton ────────────────────────────── */
+const btn = document.getElementById('submitBtn');
+btn.addEventListener('mousedown',  () => btn.style.transform = 'scale(0.97)');
+btn.addEventListener('mouseup',    () => btn.style.transform = '');
+btn.addEventListener('mouseleave', () => btn.style.transform = '');
+</script>
+
+</body>
+</html>

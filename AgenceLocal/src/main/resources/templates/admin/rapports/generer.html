@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générer Rapport — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .page-wrapper { margin-left: 260px; padding: 32px; min-height: 100vh; }
+        .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+        .page-header h1 { font-size: 24px; font-weight: 800; color: var(--text1); display: flex; align-items: center; gap: 10px; }
+        .page-header p  { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+        /* STATS RAPIDES */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex; align-items: center; gap: 14px;
+        }
+        .stat-box-icon {
+            width: 46px; height: 46px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+        .stat-box-icon.blue   { background: rgba(66,153,225,0.15);  color: #4299e1; }
+        .stat-box-icon.green  { background: rgba(72,187,120,0.15);  color: #48bb78; }
+        .stat-box-icon.purple { background: rgba(159,122,234,0.15); color: #9f7aea; }
+        .stat-box-icon.orange { background: rgba(237,137,54,0.15);  color: #ed8936; }
+        .stat-box-val   { font-size: 24px; font-weight: 800; color: var(--text1); }
+        .stat-box-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+        /* SECTION RAPÒ */
+        .report-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+        .report-section-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .report-section-title {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .rs-icon {
+            width: 38px; height: 38px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+        }
+        .rs-icon.blue   { background: rgba(66,153,225,0.15);  color: #4299e1; }
+        .rs-icon.green  { background: rgba(72,187,120,0.15);  color: #48bb78; }
+        .rs-icon.purple { background: rgba(159,122,234,0.15); color: #9f7aea; }
+        .rs-icon.orange { background: rgba(237,137,54,0.15);  color: #ed8936; }
+        .rs-title { font-size: 15px; font-weight: 700; color: var(--text1); }
+        .rs-count { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+        .print-btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 8px 16px; border-radius: 8px;
+            background: rgba(66,153,225,0.12); color: #4299e1;
+            border: 1px solid rgba(66,153,225,0.2);
+            font-size: 13px; font-weight: 600;
+            cursor: pointer; font-family: 'Outfit', sans-serif;
+            transition: opacity 0.2s;
+        }
+        .print-btn:hover { opacity: 0.8; }
+
+        /* TABLE */
+        .report-table { width: 100%; border-collapse: collapse; }
+        .report-table th {
+            padding: 11px 18px;
+            text-align: left;
+            font-size: 11px; font-weight: 700;
+            color: var(--text2);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255,255,255,0.02);
+        }
+        .report-table td {
+            padding: 12px 18px;
+            font-size: 13px; color: var(--text1);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .report-table tr:last-child td { border-bottom: none; }
+        .report-table tr:hover td { background: rgba(66,153,225,0.04); }
+
+        .badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: 700;
+        }
+        .badge-green  { background: rgba(72,187,120,0.15);  color: #48bb78; }
+        .badge-blue   { background: rgba(66,153,225,0.15);  color: #4299e1; }
+        .badge-purple { background: rgba(159,122,234,0.15); color: #9f7aea; }
+        .badge-orange { background: rgba(237,137,54,0.15);  color: #ed8936; }
+        .badge-red    { background: rgba(245,101,101,0.15); color: #f56565; }
+
+        .empty-state {
+            text-align: center; padding: 44px;
+            color: var(--text2); font-size: 14px;
+        }
+        .empty-state i { font-size: 40px; opacity: 0.2; display: block; margin-bottom: 12px; }
+
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; font-family: 'Outfit', sans-serif; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-secondary { background: var(--border); color: var(--text2); }
+        .btn-primary   { background: linear-gradient(135deg,#4299e1,#3182ce); color: white; }
+
+        /* Print styles */
+        @media print {
+            .sidebar, .page-header .btn, .print-btn, .no-print { display: none !important; }
+            .page-wrapper { margin-left: 0 !important; padding: 0 !important; }
+            body { background: white !important; color: black !important; }
+            .report-section { border: 1px solid #ddd !important; }
+        }
+
+        @media (max-width: 900px) {
+            .page-wrapper { margin-left: 0; padding: 16px; }
+            .stats-row { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-icon"><i class="fas fa-ticket-alt"></i></div>
+        <div><h1>TicketLine</h1><span class="admin-badge">ADMIN</span></div>
+    </div>
+    <div class="user-info" th:if="${user}">
+        <div class="user-avatar-sidebar">
+            <img th:if="${user.profileImage != null and user.profileImage != ''}"
+                 th:src="@{${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}}"
+                 alt="Profil" onerror="this.style.display='none'">
+            <span th:if="${user.profileImage == null or user.profileImage == ''}"
+                  th:text="${user.username != null ? #strings.substring(user.username,0,1).toUpperCase() : 'A'}">A</span>
+        </div>
+        <div class="user-name" th:text="${user.username}">Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/homeAdmin}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+            <li class="nav-item"><a th:href="@{/admin/agences}" class="nav-link"><i class="fas fa-building"></i> Agences</a></li>
+            <div class="admin-section">
+                <div class="admin-section-title">Administration</div>
+                <li class="nav-item"><a th:href="@{/admin/evenements}" class="nav-link"><i class="fas fa-calendar-plus"></i> Évènements</a></li>
+                <li class="nav-item"><a th:href="@{/admin/categories}" class="nav-link"><i class="fas fa-tags"></i> Catégories</a></li>
+                <li class="nav-item"><a th:href="@{/admin/agents}" class="nav-link"><i class="fas fa-user-tie"></i> Agents</a></li>
+                <li class="nav-item"><a th:href="@{/admin/rapports}" class="nav-link active"><i class="fas fa-chart-bar"></i> Rapports</a></li>
+                <li class="nav-item"><a th:href="@{/admin/utilisateurs}" class="nav-link"><i class="fas fa-users"></i> Utilisateurs</a></li>
+            </div>
+            <li class="nav-item"><a th:href="@{/statistiques}" class="nav-link"><i class="fas fa-chart-pie"></i> Statistiques</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/logout}" class="nav-link" style="color:#f56565;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+        </ul>
+    </div>
+</aside>
+
+<div class="page-wrapper">
+
+    <div class="page-header">
+        <div>
+            <h1><i class="fas fa-file-alt" style="color:#4299e1;"></i> Générer un Rapport</h1>
+            <p>Rapport complet du système — généré le <span id="reportDate"></span></p>
+        </div>
+        <div style="display:flex;gap:10px;" class="no-print">
+            <button class="btn btn-primary" onclick="window.print()">
+                <i class="fas fa-print"></i> Imprimer / PDF
+            </button>
+            <a th:href="@{/admin/rapports}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <!-- STATS RAPIDES -->
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="stat-box-icon blue"><i class="fas fa-users"></i></div>
+            <div>
+                <div class="stat-box-val" th:text="${totalUsers != null ? totalUsers : '0'}">0</div>
+                <div class="stat-box-label">Utilisateurs total</div>
+            </div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-icon green"><i class="fas fa-user-tie"></i></div>
+            <div>
+                <div class="stat-box-val" th:text="${totalAgents != null ? totalAgents : '0'}">0</div>
+                <div class="stat-box-label">Agents actifs</div>
+            </div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-icon purple"><i class="fas fa-calendar-alt"></i></div>
+            <div>
+                <div class="stat-box-val" th:text="${totalEvents != null ? totalEvents : '0'}">0</div>
+                <div class="stat-box-label">Évènements</div>
+            </div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-icon orange"><i class="fas fa-ticket-alt"></i></div>
+            <div>
+                <div class="stat-box-val" th:text="${totalVentes != null ? totalVentes : '0'}">0</div>
+                <div class="stat-box-label">Tickets vendus</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RAPÒ EVENEMENTS -->
+    <div class="report-section">
+        <div class="report-section-header">
+            <div class="report-section-title">
+                <div class="rs-icon purple"><i class="fas fa-calendar-alt"></i></div>
+                <div>
+                    <div class="rs-title">Évènements</div>
+                    <div class="rs-count" th:text="${events != null ? #lists.size(events) + ' évènement(s)' : '0 évènement'}">0 évènement</div>
+                </div>
+            </div>
+            <button class="print-btn no-print" onclick="window.print()">
+                <i class="fas fa-print"></i> Imprimer
+            </button>
+        </div>
+        <div th:if="${events != null and not #lists.isEmpty(events)}">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Titre</th>
+                        <th>Catégorie</th>
+                        <th>Date début</th>
+                        <th>Tickets</th>
+                        <th>Prix vente</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="ev, evStat : ${events}">
+                        <td th:text="${evStat.count}">1</td>
+                        <td th:text="${ev.titre != null ? ev.titre : '—'}">—</td>
+                        <td>
+                            <span class="badge badge-purple" th:text="${ev.categorie != null ? ev.categorie : '—'}">—</span>
+                        </td>
+                        <td th:text="${ev.dateDebut != null ? #temporals.format(ev.dateDebut,'dd/MM/yyyy') : '—'}">—</td>
+                        <td th:text="${ev.nombreTickets != null ? ev.nombreTickets : '0'}">0</td>
+                        <td th:text="${ev.prixVente != null ? ev.prixVente + ' HTG' : '—'}">—</td>
+                        <td>
+                            <span th:if="${ev.actif}" class="badge badge-green"><i class="fas fa-circle"></i> Actif</span>
+                            <span th:unless="${ev.actif}" class="badge badge-red"><i class="fas fa-circle"></i> Inactif</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${events == null or #lists.isEmpty(events)}" class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            Aucun évènement enregistré.
+        </div>
+    </div>
+
+    <!-- RAPÒ AGENTS -->
+    <div class="report-section">
+        <div class="report-section-header">
+            <div class="report-section-title">
+                <div class="rs-icon green"><i class="fas fa-user-tie"></i></div>
+                <div>
+                    <div class="rs-title">Agents</div>
+                    <div class="rs-count" th:text="${agents != null ? #lists.size(agents) + ' agent(s)' : '0 agent'}">0 agent</div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${agents != null and not #lists.isEmpty(agents)}">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nom complet</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Agence</th>
+                        <th>Date ajout</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="agent, agStat : ${agents}">
+                        <td th:text="${agStat.count}">1</td>
+                        <td th:text="${(agent.prenom != null ? agent.prenom + ' ' : '') + (agent.nom != null ? agent.nom : '—')}">—</td>
+                        <td th:text="${agent.email != null ? agent.email : '—'}">—</td>
+                        <td th:text="${agent.telephone != null ? agent.telephone : '—'}">—</td>
+                        <td th:text="${agent.agenceLocal != null ? agent.agenceLocal.nomAgence : '—'}">—</td>
+                        <td th:text="${agent.dateAjout != null ? #temporals.format(agent.dateAjout,'dd/MM/yyyy') : '—'}">—</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${agents == null or #lists.isEmpty(agents)}" class="empty-state">
+            <i class="fas fa-user-slash"></i>
+            Aucun agent enregistré.
+        </div>
+    </div>
+
+    <!-- RAPÒ ITILIZATÈ -->
+    <div class="report-section">
+        <div class="report-section-header">
+            <div class="report-section-title">
+                <div class="rs-icon blue"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="rs-title">Utilisateurs</div>
+                    <div class="rs-count" th:text="${users != null ? #lists.size(users) + ' utilisateur(s)' : '0 utilisateur'}">0 utilisateur</div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${users != null and not #lists.isEmpty(users)}">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nom d'utilisateur</th>
+                        <th>Email</th>
+                        <th>Sexe</th>
+                        <th>Rôle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u, uStat : ${users}">
+                        <td th:text="${uStat.count}">1</td>
+                        <td th:text="${u.username != null ? u.username : '—'}">—</td>
+                        <td th:text="${u.email != null ? u.email : '—'}">—</td>
+                        <td th:text="${u.sexe != null ? u.sexe : '—'}">—</td>
+                        <td>
+                            <span th:if="${u.role != null and u.role.name() == 'ROLE_ADMIN'}"  class="badge badge-red">ADMIN</span>
+                            <span th:if="${u.role != null and u.role.name() == 'ROLE_AGENT'}"  class="badge badge-blue">AGENT</span>
+                            <span th:if="${u.role != null and u.role.name() == 'ROLE_USER'}"   class="badge badge-green">USER</span>
+                            <span th:if="${u.role == null}" class="badge badge-orange">—</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${users == null or #lists.isEmpty(users)}" class="empty-state">
+            <i class="fas fa-users-slash"></i>
+            Aucun utilisateur enregistré.
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+        <p>&copy; <span id="currentYear"></span> TicketLine — Rapport généré automatiquement.</p>
+        <div style="margin-top:8px;font-size:0.8rem;opacity:0.6;">
+            Généré par : <strong th:text="${user != null ? user.username : 'Admin'}">Admin</strong>
+            &nbsp;|&nbsp; Date : <span id="footerDate"></span>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+const saved = localStorage.getItem('theme') || 'dark';
+document.body.setAttribute('data-theme', saved);
+
+const now = new Date();
+const formatted = now.toLocaleDateString('fr-FR', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+});
+document.getElementById('reportDate').textContent = formatted;
+document.getElementById('footerDate').textContent = formatted;
+document.getElementById('currentYear').textContent = now.getFullYear();
+</script>
+</body>
+</html>

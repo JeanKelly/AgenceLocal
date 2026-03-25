@@ -1,0 +1,440 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : Feb 27, 2026, 1:00:03 PM
+    Author     : KHAdmin
+*/
+
+/* ============================================================
+   TicketLine — AgenceLocal | register.css
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* ── Variables ─────────────────────────────────────────────── */
+:root {
+    --green-deep:   #0d4a36;
+    --green-mid:    #1a7a56;
+    --green-bright: #1cc88a;
+    --teal:         #0dcfb8;
+    --blue:         #4e73df;
+    --white:        #ffffff;
+    --off-white:    #f3faf7;
+    --muted:        #8b9eb0;
+    --danger:       #e74a3b;
+    --warning:      #f6c23e;
+
+    --grad-panel:  linear-gradient(145deg, #0d4a36 0%, #1a7a56 55%, #1a6da0 100%);
+    --grad-btn:    linear-gradient(145deg, #1a2547 0%, #2b4aaf 100%);
+    --shadow-card: 0 30px 60px rgba(13,74,54,0.15), 0 8px 24px rgba(0,0,0,0.09);
+    --shadow-btn:  0 10px 28px rgba(26,122,86,0.4);
+
+    --radius-card:  24px;
+    --radius-input: 12px;
+    --transition:   all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Reset ──────────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ── Body ───────────────────────────────────────────────────── */
+body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-color: var(--off-white);
+    background-image:
+        radial-gradient(ellipse at 15% 50%, rgba(28,200,138,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse at 85% 20%, rgba(13,207,184,0.08) 0%, transparent 55%),
+        radial-gradient(ellipse at 55% 85%, rgba(78,115,223,0.07) 0%, transparent 50%);
+}
+
+/* ── Card ───────────────────────────────────────────────────── */
+.register-container { max-width: 1140px; width: 100%; }
+
+.register-card {
+    display: flex;
+    background: var(--white);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    min-height: 680px;
+    opacity: 0;
+    transform: translateY(32px);
+}
+
+/* ── Left panel (form) ──────────────────────────────────────── */
+.register-left {
+    flex: 1.1;
+    padding: 44px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--white);
+    overflow-y: auto;
+}
+
+/* ── Right panel (hero) ─────────────────────────────────────── */
+.register-right {
+    flex: 0.9;
+    background: var(--grad-panel);
+    color: var(--white);
+    padding: 50px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.register-right::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+}
+
+.register-right::after {
+    content: '';
+    position: absolute;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(13,207,184,0.2) 0%, transparent 70%);
+    bottom: -60px; right: -60px;
+    pointer-events: none;
+}
+
+/* ── Logo block ─────────────────────────────────────────────── */
+.logo-container {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px; height: 70px;
+    background: var(--grad-btn);
+    border-radius: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(26,37,71,0.3);
+}
+
+.logo i { font-size: 30px; color: var(--white); }
+
+.brand-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    color: #1a2547;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+}
+
+.brand-subtitle {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+/* ── Form labels & inputs ───────────────────────────────────── */
+.register-form .form-label {
+    font-weight: 500;
+    font-size: 13px;
+    color: #1a2547;
+    margin-bottom: 7px;
+    display: block;
+}
+
+.input-group-text {
+    background: var(--off-white);
+    border: 1.5px solid #d0dde8;
+    border-right: none;
+    color: var(--muted);
+    padding: 0 13px;
+    border-radius: var(--radius-input) 0 0 var(--radius-input);
+}
+
+.form-control,
+.form-select {
+    border: 1.5px solid #d0dde8;
+    border-left: none;
+    height: 48px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    color: #1a2547;
+    background: var(--off-white);
+    border-radius: 0 var(--radius-input) var(--radius-input) 0;
+    transition: var(--transition);
+}
+
+/* Form select without input-group (sexe & role) */
+.standalone-select {
+    border-left: 1.5px solid #d0dde8 !important;
+    border-radius: var(--radius-input) !important;
+    width: 100%;
+    padding-left: 14px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--green-bright);
+    background: var(--white);
+}
+
+.input-group:focus-within .input-group-text {
+    border-color: var(--green-bright);
+    background: var(--white);
+}
+
+.password-toggle {
+    cursor: pointer;
+    border-left: none !important;
+    border-radius: 0 var(--radius-input) var(--radius-input) 0 !important;
+    transition: var(--transition);
+}
+
+.password-toggle:hover { color: var(--green-bright); }
+
+/* ── Password strength ──────────────────────────────────────── */
+.password-strength { margin-top: 6px; }
+
+.strength-label {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    display: block;
+}
+
+.strength-meter {
+    height: 5px;
+    background: #e2eaf0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.strength-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 10px;
+    transition: width 0.35s ease, background-color 0.35s ease;
+}
+
+.password-rules {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+/* ── Role info ──────────────────────────────────────────────── */
+.role-info {
+    font-size: 12px;
+    color: #2e4a3a;
+    margin-top: 7px;
+    padding: 9px 12px;
+    background: #edfaf4;
+    border-radius: 8px;
+    border-left: 3px solid var(--green-bright);
+    line-height: 1.5;
+}
+
+.role-info.warning {
+    border-left-color: var(--warning);
+    background: #fffbec;
+    color: #6b4c00;
+}
+
+/* ── Alert ──────────────────────────────────────────────────── */
+.alert-register {
+    border-radius: var(--radius-input);
+    border: none;
+    border-left: 4px solid var(--danger);
+    background: #fdf2f2;
+    color: #7b2020;
+    padding: 13px 16px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+/* ── Checkbox ───────────────────────────────────────────────── */
+.form-check-input:checked {
+    background-color: var(--green-mid);
+    border-color: var(--green-mid);
+}
+
+.form-check-label {
+    font-size: 13px;
+    color: #4a5568;
+}
+
+.form-check-label a {
+    color: var(--green-mid);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.form-check-label a:hover { text-decoration: underline; }
+
+/* ── Submit button ──────────────────────────────────────────── */
+.btn-register {
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px;
+    border: none;
+    border-radius: var(--radius-input);
+    background: var(--grad-btn);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14.5px;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow-btn);
+    transition: var(--transition);
+}
+
+.btn-register:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px rgba(26,122,86,0.38);
+    color: var(--white);
+}
+
+.btn-register:active { transform: scale(0.97); }
+
+/* ── Login link ─────────────────────────────────────────────── */
+.login-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13.5px;
+    color: var(--muted);
+}
+
+.login-link a {
+    color: var(--blue);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-link a:hover { text-decoration: underline; }
+
+/* ── Hero panel content ─────────────────────────────────────── */
+.hero-content { position: relative; z-index: 1; }
+
+.welcome-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 30px;
+    line-height: 1.28;
+    margin-bottom: 16px;
+}
+
+.welcome-title .highlight { color: var(--teal); }
+
+.welcome-text {
+    font-size: 14.5px;
+    opacity: 0.86;
+    line-height: 1.7;
+    margin-bottom: 28px;
+}
+
+/* ── Feature list ───────────────────────────────────────────── */
+.feature-list { list-style: none; padding: 0; margin-bottom: 30px; }
+
+.feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 13.5px;
+    margin-bottom: 12px;
+    opacity: 0.92;
+}
+
+.feature-icon {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+/* ── Quote box ──────────────────────────────────────────────── */
+.quote-box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 20px 22px;
+    backdrop-filter: blur(12px);
+}
+
+.quote-box::before {
+    content: '"';
+    font-family: 'Syne', sans-serif;
+    font-size: 44px;
+    color: var(--teal);
+    line-height: 1;
+    display: block;
+    margin-bottom: -6px;
+}
+
+.quote-text {
+    font-style: italic;
+    font-size: 13.5px;
+    line-height: 1.65;
+    opacity: 0.9;
+    margin-bottom: 8px;
+}
+
+.quote-author {
+    font-size: 12px;
+    color: var(--teal);
+    font-weight: 500;
+}
+
+/* ── Floating bubbles ───────────────────────────────────────── */
+.floating-elements { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+
+.floating-element {
+    position: absolute;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+    animation: floatUp 18s infinite linear;
+}
+
+@keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg);    opacity: 0.6; }
+    50%  { opacity: 0.25; }
+    100% { transform: translateY(-900px) rotate(540deg); opacity: 0; }
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 992px) {
+    .register-card { flex-direction: column; min-height: auto; }
+    .register-right { order: -1; padding: 38px 30px; }
+    .register-left  { padding: 36px 30px; }
+}
+
+@media (max-width: 576px) {
+    .register-left, .register-right { padding: 28px 20px; }
+    .welcome-title { font-size: 24px; }
+    .brand-title   { font-size: 22px; }
+}

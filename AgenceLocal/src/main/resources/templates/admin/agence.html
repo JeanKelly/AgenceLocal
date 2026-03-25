@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Agence — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-agence.css}">
+</head>
+<body data-theme="dark">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-icon"><i class="fas fa-ticket-alt"></i></div>
+        <div><h1>TicketLine</h1><span class="admin-badge">ADMIN</span></div>
+    </div>
+    <div class="user-info" th:if="${user}">
+        <div class="user-avatar-sidebar">
+            <img th:if="${user.profileImage != null and user.profileImage != ''}"
+                 th:src="@{${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}}"
+                 alt="Profil" onerror="this.style.display='none'">
+            <span th:if="${user.profileImage == null or user.profileImage == ''}"
+                  th:text="${user.username != null ? #strings.substring(user.username,0,1).toUpperCase() : 'A'}">A</span>
+        </div>
+        <div class="user-name" th:text="${user.username}">Admin</div>
+        <div class="user-role" th:text="${user.role != null ? user.role : 'ROLE_ADMIN'}">ROLE_ADMIN</div>
+    </div>
+    <nav class="sidebar-nav">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/admin/homeAdmin}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+            <li class="nav-item"><a th:href="@{/admin/agences}" class="nav-link active"><i class="fas fa-building"></i> Agences</a></li>
+            <li class="nav-item"><a th:href="@{/admin/tickets}" class="nav-link"><i class="fas fa-ticket-alt"></i> Tous les Tickets</a></li>
+            <div class="admin-section">
+                <div class="admin-section-title">Administration</div>
+                <li class="nav-item"><a th:href="@{/admin/evenements}" class="nav-link"><i class="fas fa-calendar-plus"></i> Gérer Évènements</a></li>
+                <li class="nav-item"><a th:href="@{/admin/tickets}" class="nav-link"><i class="fas fa-ticket-alt"></i> Gérer Tickets</a></li>
+                <li class="nav-item"><a th:href="@{/admin/categories}" class="nav-link"><i class="fas fa-tags"></i> Catégories</a></li>
+                <li class="nav-item"><a th:href="@{/admin/agents}" class="nav-link"><i class="fas fa-user-tie"></i> Agents</a></li>
+                <li class="nav-item"><a th:href="@{/admin/rapports}" class="nav-link"><i class="fas fa-chart-bar"></i> Rapports</a></li>
+                <li class="nav-item"><a th:href="@{/admin/utilisateurs}" class="nav-link"><i class="fas fa-users"></i> Utilisateurs</a></li>
+            </div>
+            <li class="nav-item"><a th:href="@{/statistiques}" class="nav-link"><i class="fas fa-chart-pie"></i> Statistiques</a></li>
+            <li class="nav-item"><a th:href="@{/parametres}" class="nav-link"><i class="fas fa-cog"></i> Paramètres</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/aide}" class="nav-link"><i class="fas fa-question-circle"></i> Aide</a></li>
+            <li class="nav-item"><a th:href="@{/logout}" class="nav-link" style="color:#f56565;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+        </ul>
+    </div>
+</aside>
+
+<div class="page-wrapper">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div>
+            <h1><i class="fas fa-building" style="color:var(--blue);"></i> Mon Agence</h1>
+            <p th:if="${agence != null}">Informations de votre agence locale TicketLine</p>
+            <p th:unless="${agence != null}">Créez votre agence pour commencer</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <a href="#formSection" class="btn btn-primary" th:if="${agence != null}">
+                <i class="fas fa-edit"></i> Modifier les informations
+            </a>
+            <a th:href="@{/admin/homeAdmin}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Tableau de bord
+            </a>
+        </div>
+    </div>
+
+    <!-- MESSAGES FLASH -->
+    <div th:if="${successMessage}" class="alert alert-success">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${successMessage}">Succès !</span>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-error">
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${errorMessage}">Erreur !</span>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         CAS 1 : AGENCE EXISTE — affichage + modifier
+         ══════════════════════════════════════ -->
+    <div th:if="${agence != null}">
+
+        <!-- HERO BANNER -->
+        <div class="agence-hero">
+            <div class="agence-hero-bg"></div>
+            <div class="agence-hero-content">
+                <div class="agence-logo"><i class="fas fa-building"></i></div>
+                <div class="agence-info">
+                    <span class="agence-code" th:text="'CODE : ' + ${agence.code}">CODE</span>
+                    <h2 th:text="${agence.nomAgence}">Nom Agence</h2>
+                    <div class="info-row" th:if="${agence.adresseAgence != null}">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span th:text="${agence.adresseAgence}">Adresse</span>
+                    </div>
+                    <div class="info-row" th:if="${agence.emailAgence != null}">
+                        <i class="fas fa-envelope"></i>
+                        <span th:text="${agence.emailAgence}">Email</span>
+                    </div>
+                    <div class="agence-badges">
+                        <span class="agence-badge" th:if="${agence.telephoneAgence != null}">
+                            <i class="fas fa-phone"></i>
+                            <span th:text="${agence.telephoneAgence}">Tél</span>
+                        </span>
+                        <span class="agence-badge" th:if="${agence.siteWebAgence != null}">
+                            <i class="fas fa-globe"></i>
+                            <span th:text="${agence.siteWebAgence}">Site</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFOS READ-ONLY -->
+        <div class="form-section">
+            <div class="form-section-header">
+                <div class="section-icon blue"><i class="fas fa-store"></i></div>
+                <div>
+                    <h3>Informations de l'Agence</h3>
+                    <p>Données enregistrées pour cette agence</p>
+                </div>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-hashtag"></i> Code agence</span>
+                    <span class="info-value code-val" th:text="${agence.code}">—</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-building"></i> Nom de l'agence</span>
+                    <span class="info-value" th:text="${agence.nomAgence != null ? agence.nomAgence : '—'}">—</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-map-marker-alt"></i> Adresse</span>
+                    <span class="info-value" th:text="${agence.adresseAgence != null ? agence.adresseAgence : '—'}">—</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-envelope"></i> Email agence</span>
+                    <span class="info-value" th:text="${agence.emailAgence != null ? agence.emailAgence : '—'}">—</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-phone"></i> Téléphone</span>
+                    <span class="info-value" th:text="${agence.telephoneAgence != null ? agence.telephoneAgence : '—'}">—</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label"><i class="fas fa-globe"></i> Site web</span>
+                    <span class="info-value" th:text="${agence.siteWebAgence != null ? agence.siteWebAgence : '—'}">—</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROPRIETAIRE -->
+        <div class="proprietaire-card">
+            <div class="prop-avatar"
+                 th:text="${agence.prenomProprietaire != null ? #strings.substring(agence.prenomProprietaire,0,1).toUpperCase() : 'P'}">P</div>
+            <div class="prop-info">
+                <h3 th:text="${(agence.prenomProprietaire != null ? agence.prenomProprietaire + ' ' : '') + (agence.nomProprietaire != null ? agence.nomProprietaire : 'Propriétaire non renseigné')}">Propriétaire</h3>
+                <div class="prop-title">PROPRIÉTAIRE DE L'AGENCE</div>
+                <div class="prop-details">
+                    <span class="prop-detail" th:if="${agence.sexeProprietaire != null}">
+                        <i class="fas fa-venus-mars"></i>
+                        <span th:text="${agence.sexeProprietaire == 'M' ? 'Masculin' : 'Féminin'}">—</span>
+                    </span>
+                    <span class="prop-detail" th:if="${agence.emailProprietaire != null}">
+                        <i class="fas fa-envelope"></i>
+                        <span th:text="${agence.emailProprietaire}">—</span>
+                    </span>
+                    <span class="prop-detail" th:if="${agence.telephoneProprietaire != null}">
+                        <i class="fas fa-phone"></i>
+                        <span th:text="${agence.telephoneProprietaire}">—</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORMULAIRE MODIFIER -->
+        <div class="form-section" id="formSection">
+            <div class="form-section-header">
+                <div class="section-icon blue"><i class="fas fa-edit"></i></div>
+                <div>
+                    <h3>Modifier les informations</h3>
+                    <p>Le code agence ne peut pas être modifié</p>
+                </div>
+            </div>
+
+            <form th:action="@{/admin/agences/modifier}" th:object="${agence}" method="post">
+                <input type="hidden" th:field="*{code}" />
+
+                <div class="form-body">
+                    <p style="font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;">
+                        <i class="fas fa-store"></i> Informations de l'agence
+                    </p>
+                    <div class="form-grid" style="margin-bottom:28px;">
+                        <div class="form-group">
+                            <label><i class="fas fa-hashtag"></i> Code agence (non modifiable)</label>
+                            <input type="text" th:value="*{code}" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-building"></i> Nom de l'agence *</label>
+                            <input type="text" th:field="*{nomAgence}" placeholder="Ex: Agence PAP Centre" required />
+                        </div>
+                        <div class="form-group full">
+                            <label><i class="fas fa-map-marker-alt"></i> Adresse</label>
+                            <input type="text" th:field="*{adresseAgence}" placeholder="Ex: Route de Delmas 40, Port-au-Prince" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email agence</label>
+                            <input type="email" th:field="*{emailAgence}" placeholder="contact@agence.ht" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-phone"></i> Téléphone agence</label>
+                            <input type="tel" th:field="*{telephoneAgence}" placeholder="+509 3xxx-xxxx" />
+                        </div>
+                        <div class="form-group full">
+                            <label><i class="fas fa-globe"></i> Site web</label>
+                            <input type="text" th:field="*{siteWebAgence}" placeholder="https://monagence.ht" />
+                        </div>
+                    </div>
+
+                    <p style="font-size:12px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;">
+                        <i class="fas fa-user-tie"></i> Informations du propriétaire
+                    </p>
+                    <div class="form-grid cols-3">
+                        <div class="form-group">
+                            <label><i class="fas fa-id-card"></i> Prénom</label>
+                            <input type="text" th:field="*{prenomProprietaire}" placeholder="Jean" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-id-card"></i> Nom</label>
+                            <input type="text" th:field="*{nomProprietaire}" placeholder="Dupont" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-venus-mars"></i> Sexe</label>
+                            <select th:field="*{sexeProprietaire}">
+                                <option value="">-- Choisir --</option>
+                                <option value="M" th:selected="*{sexeProprietaire == 'M'}">Masculin</option>
+                                <option value="F" th:selected="*{sexeProprietaire == 'F'}">Féminin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email propriétaire</label>
+                            <input type="email" th:field="*{emailProprietaire}" placeholder="jean@email.com" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-phone"></i> Téléphone propriétaire</label>
+                            <input type="tel" th:field="*{telephoneProprietaire}" placeholder="+509 3xxx-xxxx" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Enregistrer les modifications
+                    </button>
+                    <a th:href="@{/admin/homeAdmin}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour au tableau de bord
+                    </a>
+                </div>
+            </form>
+        </div>
+
+    </div><!-- fin agence != null -->
+
+    <!-- ══════════════════════════════════════
+         CAS 2 : PAS D'AGENCE — Formulaire CRÉER
+         ══════════════════════════════════════ -->
+    <div th:unless="${agence != null}">
+
+        <!-- EMPTY STATE -->
+        <div style="text-align:center; padding:50px 40px 30px; background:var(--card); border-radius:16px; border:1px solid var(--border); margin-bottom:24px;">
+            <i class="fas fa-building" style="font-size:64px; color:var(--text3); opacity:0.2; display:block; margin-bottom:18px;"></i>
+            <h3 style="font-size:20px; color:var(--text1); margin-bottom:8px;">Aucune agence configurée</h3>
+            <p style="font-size:14px; color:var(--text2); max-width:420px; margin:0 auto;">
+                Créez votre agence pour commencer à gérer vos événements et tickets.
+                Le code que vous choisissez sera permanent.
+            </p>
+        </div>
+
+        <!-- FORMULAIRE CRÉER -->
+        <div class="form-section" id="formSection">
+            <div class="form-section-header">
+                <div class="section-icon blue"><i class="fas fa-plus-circle"></i></div>
+                <div>
+                    <h3>Créer mon agence</h3>
+                    <p>Le code agence est unique et permanent — choisissez-le soigneusement</p>
+                </div>
+            </div>
+
+            <form th:action="@{/admin/agences/creer}" th:object="${nouvelleAgence}" method="post">
+                <div class="form-body">
+                    <p style="font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;">
+                        <i class="fas fa-store"></i> Informations de l'agence
+                    </p>
+                    <div class="form-grid" style="margin-bottom:28px;">
+                        <div class="form-group">
+                            <label><i class="fas fa-hashtag"></i> Code agence * <span style="color:#f56565;font-size:10px;text-transform:none;">(permanent, non modifiable)</span></label>
+                            <input type="text" th:field="*{code}" placeholder="Ex: AGC-PAP-001" required
+                                   style="font-family:'JetBrains Mono',monospace;font-weight:600;" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-building"></i> Nom de l'agence *</label>
+                            <input type="text" th:field="*{nomAgence}" placeholder="Ex: Agence PAP Centre" required />
+                        </div>
+                        <div class="form-group full">
+                            <label><i class="fas fa-map-marker-alt"></i> Adresse</label>
+                            <input type="text" th:field="*{adresseAgence}" placeholder="Ex: Route de Delmas 40, Port-au-Prince" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email agence</label>
+                            <input type="email" th:field="*{emailAgence}" placeholder="contact@agence.ht" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-phone"></i> Téléphone agence</label>
+                            <input type="tel" th:field="*{telephoneAgence}" placeholder="+509 3xxx-xxxx" />
+                        </div>
+                        <div class="form-group full">
+                            <label><i class="fas fa-globe"></i> Site web</label>
+                            <input type="text" th:field="*{siteWebAgence}" placeholder="https://monagence.ht" />
+                        </div>
+                    </div>
+
+                    <p style="font-size:12px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;">
+                        <i class="fas fa-user-tie"></i> Informations du propriétaire
+                    </p>
+                    <div class="form-grid cols-3">
+                        <div class="form-group">
+                            <label><i class="fas fa-id-card"></i> Prénom</label>
+                            <input type="text" th:field="*{prenomProprietaire}" placeholder="Jean" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-id-card"></i> Nom</label>
+                            <input type="text" th:field="*{nomProprietaire}" placeholder="Dupont" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-venus-mars"></i> Sexe</label>
+                            <select th:field="*{sexeProprietaire}">
+                                <option value="">-- Choisir --</option>
+                                <option value="M">Masculin</option>
+                                <option value="F">Féminin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email propriétaire</label>
+                            <input type="email" th:field="*{emailProprietaire}" placeholder="jean@email.com" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-phone"></i> Téléphone propriétaire</label>
+                            <input type="tel" th:field="*{telephoneProprietaire}" placeholder="+509 3xxx-xxxx" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-rocket"></i> Créer mon agence
+                    </button>
+                    <a th:href="@{/admin/homeAdmin}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour au tableau de bord
+                    </a>
+                </div>
+            </form>
+        </div>
+
+    </div><!-- fin agence == null -->
+
+</div><!-- fin page-wrapper -->
+
+<script>
+// Scroll smooth pou bouton "Modifier les informations"
+document.querySelector('a[href="#formSection"]')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+// Theme sync
+const saved = localStorage.getItem('theme') || 'dark';
+document.body.setAttribute('data-theme', saved);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .page-wrapper { margin-left: 260px; padding: 32px; min-height: 100vh; }
+
+        .doc-hero {
+            background: linear-gradient(135deg, #1a1e2e 0%, #2d3561 100%);
+            border: 1px solid var(--border); border-radius: 20px;
+            padding: 40px 44px; margin-bottom: 28px;
+            position: relative; overflow: hidden;
+        }
+        .doc-hero::before { content:''; position:absolute; top:-80px; right:-80px; width:260px; height:260px; border-radius:50%; background:rgba(66,153,225,0.08); }
+        .doc-hero::after  { content:''; position:absolute; bottom:-50px; left:40%; width:180px; height:180px; border-radius:50%; background:rgba(159,122,234,0.06); }
+        .doc-hero-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 14px; border-radius:20px; background:rgba(66,153,225,0.15); color:#4299e1; font-size:12px; font-weight:700; margin-bottom:12px; }
+        .doc-hero h1 { font-size:30px; font-weight:800; color:var(--text1); margin-bottom:8px; }
+        .doc-hero p  { font-size:15px; color:var(--text2); max-width:560px; }
+        .doc-version { position:absolute; top:24px; right:28px; font-size:12px; color:var(--text2); background:rgba(255,255,255,0.05); padding:4px 12px; border-radius:20px; border:1px solid var(--border); }
+
+        .doc-layout { display:grid; grid-template-columns:240px 1fr; gap:24px; align-items:start; }
+
+        .doc-nav { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; position:sticky; top:24px; }
+        .doc-nav-title { padding:14px 18px; font-size:11px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.8px; border-bottom:1px solid var(--border); }
+        .doc-nav-section { padding:8px 0; border-bottom:1px solid var(--border); }
+        .doc-nav-section:last-child { border-bottom:none; }
+        .doc-nav-section-title { padding:8px 18px 4px; font-size:10px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.6px; }
+        .doc-nav-item { display:flex; align-items:center; gap:8px; padding:9px 18px; font-size:13px; font-weight:500; color:var(--text2); cursor:pointer; border-left:3px solid transparent; text-decoration:none; transition:all 0.2s; }
+        .doc-nav-item:hover { color:var(--text1); background:rgba(66,153,225,0.06); }
+        .doc-nav-item.active { color:#4299e1; border-left-color:#4299e1; background:rgba(66,153,225,0.08); }
+        .doc-nav-item i { width:14px; text-align:center; font-size:11px; }
+
+        .doc-section { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:20px; scroll-margin-top:24px; }
+        .doc-section-header { padding:20px 26px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:14px; }
+        .ds-icon { width:42px; height:42px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:17px; }
+        .ds-icon.blue   { background:rgba(66,153,225,0.15);  color:#4299e1; }
+        .ds-icon.green  { background:rgba(72,187,120,0.15);  color:#48bb78; }
+        .ds-icon.purple { background:rgba(159,122,234,0.15); color:#9f7aea; }
+        .ds-icon.orange { background:rgba(237,137,54,0.15);  color:#ed8936; }
+        .ds-icon.red    { background:rgba(245,101,101,0.15); color:#f56565; }
+        .ds-title { font-size:17px; font-weight:700; color:var(--text1); }
+        .ds-sub   { font-size:12px; color:var(--text2); margin-top:2px; }
+        .doc-section-body { padding:24px 26px; }
+
+        .step-list { display:flex; flex-direction:column; gap:16px; }
+        .step-item { display:flex; gap:16px; }
+        .step-num { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:white; flex-shrink:0; margin-top:2px; }
+        .step-num.blue   { background:linear-gradient(135deg,#4299e1,#3182ce); }
+        .step-num.green  { background:linear-gradient(135deg,#48bb78,#38a169); }
+        .step-num.purple { background:linear-gradient(135deg,#9f7aea,#805ad5); }
+        .step-num.orange { background:linear-gradient(135deg,#ed8936,#dd6b20); }
+        .step-title { font-size:14px; font-weight:700; color:var(--text1); margin-bottom:4px; }
+        .step-desc  { font-size:13px; color:var(--text2); line-height:1.6; }
+
+        .role-table { width:100%; border-collapse:collapse; margin-top:4px; }
+        .role-table th { padding:10px 14px; text-align:left; font-size:11px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; border-bottom:1px solid var(--border); background:rgba(255,255,255,0.02); }
+        .role-table td { padding:12px 14px; font-size:13px; color:var(--text1); border-bottom:1px solid rgba(255,255,255,0.04); }
+        .role-table tr:last-child td { border-bottom:none; }
+
+        .badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+        .badge-red    { background:rgba(245,101,101,0.15); color:#f56565; }
+        .badge-blue   { background:rgba(66,153,225,0.15);  color:#4299e1; }
+        .badge-green  { background:rgba(72,187,120,0.15);  color:#48bb78; }
+        .badge-teal   { background:rgba(13,148,136,0.15);  color:#0d9488; }
+
+        .tip { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:10px; margin-top:14px; font-size:13px; line-height:1.6; }
+        .tip.info    { background:rgba(66,153,225,0.08);  border:1px solid rgba(66,153,225,0.2);  color:#90cdf4; }
+        .tip.warning { background:rgba(237,137,54,0.08);  border:1px solid rgba(237,137,54,0.2);  color:#fbd38d; }
+        .tip.success { background:rgba(72,187,120,0.08);  border:1px solid rgba(72,187,120,0.2);  color:#9ae6b4; }
+        .tip i { margin-top:2px; flex-shrink:0; }
+
+        .url-list { display:flex; flex-direction:column; gap:8px; }
+        .url-item { display:flex; align-items:center; gap:12px; padding:11px 14px; background:var(--bg); border:1px solid var(--border); border-radius:10px; }
+        .url-method { font-size:11px; font-weight:800; padding:3px 9px; border-radius:6px; flex-shrink:0; font-family:'JetBrains Mono',monospace; }
+        .url-method.get  { background:rgba(72,187,120,0.15); color:#48bb78; }
+        .url-method.post { background:rgba(66,153,225,0.15); color:#4299e1; }
+        .url-path { font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--text1); flex:1; }
+        .url-desc { font-size:12px; color:var(--text2); }
+
+        @media(max-width:900px) { .page-wrapper{margin-left:0;padding:16px;} .doc-layout{grid-template-columns:1fr;} .doc-nav{position:static;} .doc-hero{padding:24px;} .doc-hero h1{font-size:22px;} }
+    </style>
+</head>
+<body data-theme="dark">
+
+<button class="mobile-menu-toggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+
+<div class="dashboard-container">
+
+    <!-- ====== SIDEBAR DINAMIK SELON ROLE ====== -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <!-- Logo koule selon rôle -->
+            <div class="logo-icon"
+                 th:style="${#authorization.expression('hasRole(''AGENT'')') ? 'background:linear-gradient(135deg,#0d9488,#0891b2)' : ''}">
+                <i class="fas fa-ticket-alt"></i>
+            </div>
+            <div>
+                <h1>TicketLine</h1>
+                <!-- Badge selon rôle -->
+                <span class="admin-badge" sec:authorize="hasRole('ADMIN')">ADMIN</span>
+                <span class="admin-badge" style="background:rgba(13,148,136,0.2);color:#0d9488;"
+                      sec:authorize="hasRole('AGENT')">AGENT</span>
+                <span class="admin-badge" style="background:rgba(72,187,120,0.2);color:#48bb78;"
+                      sec:authorize="hasRole('USER')">USER</span>
+            </div>
+        </div>
+
+        <!-- Avatar -->
+        <div class="user-info" th:if="${user}">
+            <div class="user-avatar-sidebar">
+                <img th:if="${user.profileImage != null and user.profileImage != ''}"
+                     th:src="${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}"
+                     alt="Profil" onerror="this.style.display='none'">
+                <span th:if="${user.profileImage == null or user.profileImage == ''}"
+                      th:text="${user.username != null ? #strings.substring(user.username,0,1).toUpperCase() : '?'}">?</span>
+            </div>
+            <div class="user-name" th:text="${user.username}">Utilisateur</div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+
+                <!-- ✅ ADMIN — wè lyen admin yo -->
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <li class="nav-item"><a th:href="@{/homeAdmin}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+                    <li class="nav-item"><a th:href="@{/admin/agences}" class="nav-link"><i class="fas fa-building"></i> Agences</a></li>
+                    <div class="admin-section">
+                        <div class="admin-section-title">Administration</div>
+                        <li class="nav-item"><a th:href="@{/admin/evenements}" class="nav-link"><i class="fas fa-calendar-plus"></i> Évènements</a></li>
+                        <li class="nav-item"><a th:href="@{/admin/agents}" class="nav-link"><i class="fas fa-user-tie"></i> Agents</a></li>
+                        <li class="nav-item"><a th:href="@{/admin/rapports}" class="nav-link"><i class="fas fa-chart-bar"></i> Rapports</a></li>
+                        <li class="nav-item"><a th:href="@{/admin/utilisateurs}" class="nav-link"><i class="fas fa-users"></i> Utilisateurs</a></li>
+                    </div>
+                </th:block>
+
+                <!-- ✅ AGENT — wè lyen agent yo -->
+                <th:block sec:authorize="hasRole('AGENT')">
+                    <li class="nav-item"><a th:href="@{/homeAgent}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+                    <div class="admin-section">
+                        <div class="admin-section-title">Tickets</div>
+                        <li class="nav-item"><a th:href="@{/agent/vendre}" class="nav-link"><i class="fas fa-cash-register"></i> Vendre un Ticket</a></li>
+                        <li class="nav-item"><a th:href="@{/agent/transactions}" class="nav-link"><i class="fas fa-receipt"></i> Mes Transactions</a></li>
+                        <li class="nav-item"><a th:href="@{/agent/rapports}" class="nav-link"><i class="fas fa-chart-line"></i> Mes Rapports</a></li>
+                    </div>
+                </th:block>
+
+                <!-- ✅ USER — wè lyen user yo -->
+                <th:block sec:authorize="hasRole('USER')">
+                    <li class="nav-item"><a th:href="@{/homeUser}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+                </th:block>
+
+                <!-- Paj komen — tout moun wè yo -->
+                <li class="nav-item"><a th:href="@{/documentation}" class="nav-link active"><i class="fas fa-book"></i> Documentation</a></li>
+                <li class="nav-item"><a th:href="@{/aide}" class="nav-link"><i class="fas fa-question-circle"></i> Aide</a></li>
+                <li class="nav-item"><a th:href="@{/contact}" class="nav-link"><i class="fas fa-envelope"></i> Contact</a></li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="nav-link" style="color:#f56565;">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- CONTENU -->
+    <div class="page-wrapper">
+
+        <!-- HERO -->
+        <div class="doc-hero">
+            <span class="doc-version">v2.1.0</span>
+            <div class="doc-hero-badge"><i class="fas fa-book"></i> Documentation officielle</div>
+            <h1>📚 Documentation TicketLine</h1>
+            <p>Guide complet pour administrer, configurer et utiliser le système de gestion de tickets et d'évènements.</p>
+        </div>
+
+        <div class="doc-layout">
+
+            <!-- NAV SOMMAIRE -->
+            <div class="doc-nav">
+                <div class="doc-nav-title">Sommaire</div>
+                <div class="doc-nav-section">
+                    <div class="doc-nav-section-title">Démarrage</div>
+                    <a href="#presentation" class="doc-nav-item active"><i class="fas fa-home"></i> Présentation</a>
+                    <a href="#roles" class="doc-nav-item"><i class="fas fa-shield-alt"></i> Rôles &amp; Accès</a>
+                </div>
+                <div class="doc-nav-section">
+                    <div class="doc-nav-section-title">Fonctionnalités</div>
+                    <a href="#evenements" class="doc-nav-item"><i class="fas fa-calendar-alt"></i> Évènements</a>
+                    <a href="#agents" class="doc-nav-item"><i class="fas fa-user-tie"></i> Agents</a>
+                    <a href="#tickets" class="doc-nav-item"><i class="fas fa-ticket-alt"></i> Tickets</a>
+                </div>
+                <div class="doc-nav-section">
+                    <div class="doc-nav-section-title">Référence</div>
+                    <a href="#urls" class="doc-nav-item"><i class="fas fa-link"></i> URLs du système</a>
+                    <a href="#photos" class="doc-nav-item"><i class="fas fa-image"></i> Photos &amp; Médias</a>
+                </div>
+            </div>
+
+            <!-- CONTENU -->
+            <div>
+
+                <!-- PRESENTATION -->
+                <div class="doc-section" id="presentation">
+                    <div class="doc-section-header">
+                        <div class="ds-icon blue"><i class="fas fa-home"></i></div>
+                        <div><div class="ds-title">Présentation du système</div><div class="ds-sub">Vue d'ensemble de TicketLine</div></div>
+                    </div>
+                    <div class="doc-section-body">
+                        <p style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:16px;">
+                            <strong style="color:var(--text1);">TicketLine</strong> est un système de gestion de tickets et d'évènements conçu pour les agences locales haïtiennes. Il permet de créer des évènements, vendre des tickets et gérer les agents de vente.
+                        </p>
+                        <div class="step-list">
+                            <div class="step-item">
+                                <div class="step-num blue">1</div>
+                                <div class="step-content">
+                                    <div class="step-title">Créer un compte Admin</div>
+                                    <div class="step-desc">Enregistrez-vous avec le rôle ROLE_ADMIN. Un mot de passe secret est requis pour valider la création.</div>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num green">2</div>
+                                <div class="step-content">
+                                    <div class="step-title">Configurer votre Agence</div>
+                                    <div class="step-desc">Allez dans <strong>Agences</strong> pour renseigner les informations de votre agence (nom, adresse, contact).</div>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num purple">3</div>
+                                <div class="step-content">
+                                    <div class="step-title">Ajouter des Agents</div>
+                                    <div class="step-desc">Créez des comptes agents qui pourront vendre des tickets pour vos évènements.</div>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num orange">4</div>
+                                <div class="step-content">
+                                    <div class="step-title">Créer des Évènements</div>
+                                    <div class="step-desc">Ajoutez vos évènements avec photo, prix et nombre de tickets disponibles.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROLES -->
+                <div class="doc-section" id="roles">
+                    <div class="doc-section-header">
+                        <div class="ds-icon purple"><i class="fas fa-shield-alt"></i></div>
+                        <div><div class="ds-title">Rôles &amp; Accès</div><div class="ds-sub">3 niveaux d'accès dans le système</div></div>
+                    </div>
+                    <div class="doc-section-body">
+                        <table class="role-table">
+                            <thead><tr><th>Rôle</th><th>Accès</th><th>Permissions</th></tr></thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge badge-red"><i class="fas fa-shield-alt"></i> ROLE_ADMIN</span></td>
+                                    <td><code style="font-family:'JetBrains Mono';font-size:12px;">/homeAdmin</code></td>
+                                    <td style="color:var(--text2);font-size:13px;">Tout — créer évènements, gérer agents, rapports, paramètres</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-teal"><i class="fas fa-user-tie"></i> ROLE_AGENT</span></td>
+                                    <td><code style="font-family:'JetBrains Mono';font-size:12px;">/homeAgent</code></td>
+                                    <td style="color:var(--text2);font-size:13px;">Vendre tickets, voir évènements actifs, gérer ses ventes</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-green"><i class="fas fa-user"></i> ROLE_USER</span></td>
+                                    <td><code style="font-family:'JetBrains Mono';font-size:12px;">/homeUser</code></td>
+                                    <td style="color:var(--text2);font-size:13px;">Voir et acheter les tickets des évènements disponibles</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="tip warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Le mot de passe secret Admin est requis lors de la création d'un compte ROLE_ADMIN. Gardez-le confidentiel.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EVENEMENTS -->
+                <div class="doc-section" id="evenements">
+                    <div class="doc-section-header">
+                        <div class="ds-icon green"><i class="fas fa-calendar-alt"></i></div>
+                        <div><div class="ds-title">Gestion des Évènements</div><div class="ds-sub">Créer, modifier et gérer les évènements</div></div>
+                    </div>
+                    <div class="doc-section-body">
+                        <div class="step-list">
+                            <div class="step-item">
+                                <div class="step-num blue">1</div>
+                                <div class="step-content">
+                                    <div class="step-title">Créer un évènement</div>
+                                    <div class="step-desc">Allez dans <strong>Gérer Évènements → Nouvel Évènement</strong>. Remplissez le titre, catégorie, dates et prix.</div>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num green">2</div>
+                                <div class="step-content">
+                                    <div class="step-title">Ajouter une photo</div>
+                                    <div class="step-desc">Deux options : entrer une <strong>URL internet</strong> (Unsplash) ou <strong>uploader un fichier</strong> JPG/PNG. Évitez les liens YouTube.</div>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num purple">3</div>
+                                <div class="step-content">
+                                    <div class="step-title">Activer/Désactiver</div>
+                                    <div class="step-desc">Un évènement doit être <strong>Actif</strong> pour être visible et vendable. Utilisez le toggle dans la liste.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tip info">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Pour les photos : <code style="font-family:'JetBrains Mono';font-size:12px;">https://images.unsplash.com/photo-xxx?w=800</code></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AGENTS -->
+                <div class="doc-section" id="agents">
+                    <div class="doc-section-header">
+                        <div class="ds-icon orange"><i class="fas fa-user-tie"></i></div>
+                        <div><div class="ds-title">Gestion des Agents</div><div class="ds-sub">Ajouter et gérer les agents de vente</div></div>
+                    </div>
+                    <div class="doc-section-body">
+                        <div class="step-list">
+                            <div class="step-item">
+                                <div class="step-num blue">1</div>
+                                <div class="step-content">
+                                    <div class="step-title">Ajouter un agent</div>
+                                    <div class="step-desc">Allez dans <strong>Agents → Nouvel Agent</strong>. L'agent reçoit un accès ROLE_AGENT automatiquement.</div>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num green">2</div>
+                                <div class="step-content">
+                                    <div class="step-title">Associer à une agence</div>
+                                    <div class="step-desc">Chaque agent est lié à une agence locale. Il peut vendre des tickets pour les évènements actifs.</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tip success">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Un agent peut se connecter sur <code style="font-family:'JetBrains Mono';font-size:12px;">/login</code> avec ses identifiants pour accéder à son tableau de bord.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TICKETS -->
+                <div class="doc-section" id="tickets">
+                    <div class="doc-section-header">
+                        <div class="ds-icon blue"><i class="fas fa-ticket-alt"></i></div>
+                        <div><div class="ds-title">Gestion des Tickets</div><div class="ds-sub">Vente et suivi des tickets</div></div>
+                    </div>
+                    <div class="doc-section-body">
+                        <p style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:16px;">
+                            Les tickets sont vendus par les agents ET par les utilisateurs directement. Chaque vente génère un code unique et un PDF téléchargeable.
+                        </p>
+                        <table class="role-table">
+                            <thead><tr><th>Champ</th><th>Description</th></tr></thead>
+                            <tbody>
+                                <tr><td style="font-weight:600;">Nombre de tickets</td><td style="color:var(--text2);font-size:13px;">Capacité maximale de l'évènement</td></tr>
+                                <tr><td style="font-weight:600;">Prix d'achat</td><td style="color:var(--text2);font-size:13px;">Coût de revient (optionnel)</td></tr>
+                                <tr><td style="font-weight:600;">Prix de vente</td><td style="color:var(--text2);font-size:13px;">Prix affiché aux clients (HTG)</td></tr>
+                                <tr><td style="font-weight:600;">Code unique</td><td style="color:var(--text2);font-size:13px;">UUID généré automatiquement — présenté à l'entrée</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- URLs -->
+                <div class="doc-section" id="urls">
+                    <div class="doc-section-header">
+                        <div class="ds-icon red"><i class="fas fa-link"></i></div>
+                        <div><div class="ds-title">URLs du système</div><div class="ds-sub">Toutes les routes disponibles</div></div>
+                    </div>
+                    <div class="doc-section-body">
+                        <div class="url-list">
+                            <div class="url-item"><span class="url-method get">GET</span><span class="url-path">/homeAdmin</span><span class="url-desc">Tableau de bord Admin</span></div>
+                            <div class="url-item"><span class="url-method get">GET</span><span class="url-path">/homeAgent</span><span class="url-desc">Tableau de bord Agent</span></div>
+                            <div class="url-item"><span class="url-method get">GET</span><span class="url-path">/homeUser</span><span class="url-desc">Tableau de bord Utilisateur</span></div>
+                            <div class="url-item"><span class="url-method get">GET</span><span class="url-path">/admin/evenements</span><span class="url-desc">Gérer les évènements</span></div>
+                            <div class="url-item"><span class="url-method get">GET</span><span class="url-path">/agent/vendre</span><span class="url-desc">Vendre un ticket (Agent)</span></div>
+                            <div class="url-item"><span class="url-method get">GET</span><span class="url-path">/evenements/{id}/acheter</span><span class="url-desc">Acheter un ticket (User)</span></div>
+                            <div class="url-item"><span class="url-method get">GET</span><span class="url-path">/tickets/{id}/pdf</span><span class="url-desc">Télécharger ticket PDF</span></div>
+                            <div class="url-item"><span class="url-method get">GET</span><span class="url-path">/agent/transactions</span><span class="url-desc">Historique ventes agent</span></div>
+                            <div class="url-item"><span class="url-method get">GET</span><span class="url-path">/admin/rapports/generer</span><span class="url-desc">Générer rapport complet</span></div>
+                            <div class="url-item"><span class="url-method get">GET</span><span class="url-path">/login</span><span class="url-desc">Page de connexion</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PHOTOS -->
+                <div class="doc-section" id="photos">
+                    <div class="doc-section-header">
+                        <div class="ds-icon purple"><i class="fas fa-image"></i></div>
+                        <div><div class="ds-title">Photos &amp; Médias</div><div class="ds-sub">Règles pour les images dans le système</div></div>
+                    </div>
+                    <div class="doc-section-body">
+                        <table class="role-table">
+                            <thead><tr><th>Type</th><th>Formats acceptés</th><th>Taille max</th></tr></thead>
+                            <tbody>
+                                <tr><td style="font-weight:600;">Photo de profil</td><td style="color:var(--text2);font-size:13px;">JPG, PNG, WebP, GIF</td><td style="color:var(--text2);font-size:13px;">5 MB</td></tr>
+                                <tr><td style="font-weight:600;">Photo évènement</td><td style="color:var(--text2);font-size:13px;">JPG, PNG, WebP</td><td style="color:var(--text2);font-size:13px;">10 MB</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="tip warning" style="margin-top:14px;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span><strong>Important :</strong> N'utilisez pas de liens YouTube comme URL photo. Utilisez des URLs directes vers des fichiers image (.jpg, .png, .webp).</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <footer class="main-footer" style="margin-top:28px;">
+            <p>&copy; <span id="currentYear"></span> TicketLine — Documentation v2.1.0</p>
+            <p style="margin-top:8px;opacity:0.6;font-size:13px;">
+                Connecté en tant que : <strong th:text="${user != null ? user.username : 'Visiteur'}">Utilisateur</strong>
+            </p>
+        </footer>
+    </div>
+</div>
+
+<script>
+document.body.setAttribute('data-theme', localStorage.getItem('theme') || 'dark');
+document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+// Mobile
+const mobileBtn = document.querySelector('.mobile-menu-toggle');
+const sidebar   = document.querySelector('.sidebar');
+if (mobileBtn) mobileBtn.addEventListener('click', () => sidebar.classList.toggle('active'));
+
+// Active nav on scroll
+const sections = document.querySelectorAll('.doc-section');
+const navItems = document.querySelectorAll('.doc-nav-item');
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) current = s.id; });
+    navItems.forEach(item => {
+        item.classList.remove('active');
+        if (item.getAttribute('href') === '#' + current) item.classList.add('active');
+    });
+});
+</script>
+</body>
+</html>

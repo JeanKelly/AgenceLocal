@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Agent — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        /* ====== MODAL UPLOAD PHOTO ====== */
+        .photo-modal-backdrop {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,0.7); z-index:9999;
+            align-items:center; justify-content:center;
+            backdrop-filter:blur(4px);
+        }
+        .photo-modal-backdrop.active { display:flex; }
+        .photo-modal {
+            background:var(--card,#1a1e2e);
+            border:1px solid var(--border,rgba(255,255,255,0.1));
+            border-radius:20px; padding:32px; width:380px;
+            max-width:92vw; text-align:center; position:relative;
+            animation:modalIn 0.25s ease;
+        }
+        @keyframes modalIn { from{transform:scale(0.92);opacity:0;} to{transform:scale(1);opacity:1;} }
+        .photo-modal-close { position:absolute; top:14px; right:16px; background:none; border:none; color:var(--text2,#aaa); font-size:18px; cursor:pointer; }
+        .photo-modal-close:hover { color:#f56565; }
+        .photo-modal h3 { font-size:18px; font-weight:700; color:var(--text1,white); margin-bottom:6px; }
+        .photo-modal p  { font-size:13px; color:var(--text2,#aaa); margin-bottom:20px; }
+        .modal-avatar-preview {
+            width:90px; height:90px; border-radius:50%;
+            background:linear-gradient(135deg,#0d9488,#0891b2);
+            margin:0 auto 20px; overflow:hidden;
+            border:3px solid rgba(13,148,136,0.4);
+            display:flex; align-items:center; justify-content:center;
+            font-size:36px; font-weight:800; color:white;
+        }
+        .modal-avatar-preview img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+        .modal-pick-btn {
+            display:inline-flex; align-items:center; gap:8px;
+            padding:11px 22px; background:linear-gradient(135deg,#0d9488,#0891b2);
+            color:white; border:none; border-radius:10px;
+            font-size:14px; font-weight:600; cursor:pointer;
+            font-family:'Outfit',sans-serif; width:100%; justify-content:center;
+            margin-bottom:12px; transition:opacity 0.2s;
+        }
+        .modal-pick-btn:hover { opacity:0.88; }
+        .modal-confirm-btn {
+            display:none; width:100%; align-items:center; justify-content:center; gap:8px;
+            padding:11px 22px; background:linear-gradient(135deg,#48bb78,#38a169);
+            color:white; border:none; border-radius:10px;
+            font-size:14px; font-weight:600; cursor:pointer;
+            font-family:'Outfit',sans-serif; margin-bottom:12px; transition:opacity 0.2s;
+        }
+        .modal-confirm-btn.visible { display:inline-flex; }
+        .modal-confirm-btn:hover { opacity:0.88; }
+        .modal-cancel-btn { background:none; border:none; color:var(--text2,#aaa); font-size:13px; cursor:pointer; font-family:'Outfit',sans-serif; }
+        .modal-cancel-btn:hover { color:#f56565; }
+
+        /* ====== AVATAR AGENT — TEAL ====== */
+        .user-avatar-sidebar {
+            width:64px !important; height:64px !important;
+            border-radius:50% !important; overflow:hidden;
+            background:linear-gradient(135deg,#0d9488,#0891b2);
+            display:flex !important; align-items:center; justify-content:center;
+            font-size:24px; font-weight:700; color:white;
+            margin:0 auto 10px; border:3px solid rgba(13,148,136,0.4);
+            cursor:pointer; position:relative;
+        }
+        .user-avatar-sidebar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+        .user-avatar-sidebar .avatar-cam-overlay {
+            position:absolute; inset:0; border-radius:50%;
+            background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center;
+            opacity:0; transition:opacity 0.2s; font-size:18px; color:white;
+        }
+        .user-avatar-sidebar:hover .avatar-cam-overlay { opacity:1; }
+
+        .user-avatar-header {
+            width:38px !important; height:38px !important;
+            border-radius:50% !important; overflow:hidden;
+            background:linear-gradient(135deg,#0d9488,#0891b2);
+            display:flex !important; align-items:center; justify-content:center;
+            font-weight:700; color:white; font-size:16px;
+        }
+        .user-avatar-header img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+
+        /* ====== BADGE AGENT ====== */
+        .agent-badge-custom {
+            display:inline-flex; align-items:center; gap:5px;
+            padding:3px 10px; border-radius:20px;
+            background:rgba(13,148,136,0.2); color:#0d9488;
+            font-size:11px; font-weight:700;
+        }
+
+        /* ====== FLASH ====== */
+        .flash-top {
+            position:fixed; top:20px; left:50%; transform:translateX(-50%);
+            z-index:10000; background:#48bb78; color:white;
+            padding:10px 22px; border-radius:10px;
+            font-size:14px; font-weight:600;
+            display:flex; align-items:center; gap:8px;
+            box-shadow:0 4px 20px rgba(0,0,0,0.3);
+            animation:slideDown 0.3s ease;
+        }
+        .flash-top.error { background:#f56565; }
+        @keyframes slideDown {
+            from { transform:translateX(-50%) translateY(-20px); opacity:0; }
+            to   { transform:translateX(-50%) translateY(0);     opacity:1; }
+        }
+
+        /* ====== TICKET CARD ====== */
+        .ticket-event-card {
+            background:var(--card); border:1px solid var(--border);
+            border-radius:14px; overflow:hidden;
+            transition:border-color 0.2s, transform 0.2s;
+        }
+        .ticket-event-card:hover { border-color:rgba(13,148,136,0.4); transform:translateY(-2px); }
+        .ticket-event-img { height:140px; overflow:hidden; position:relative; }
+        .ticket-event-img img { width:100%; height:100%; object-fit:cover; }
+        .ticket-event-img .no-image {
+            width:100%; height:100%;
+            background:linear-gradient(135deg,#0d9488,#0891b2);
+            display:flex; align-items:center; justify-content:center;
+            color:white; font-size:40px; opacity:0.6;
+        }
+        .ticket-stock-badge {
+            position:absolute; top:8px; right:8px;
+            padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700;
+        }
+        .badge-available { background:rgba(72,187,120,0.9); color:white; }
+        .badge-low       { background:rgba(237,137,54,0.9);  color:white; }
+        .badge-sold-out  { background:rgba(245,101,101,0.9); color:white; }
+
+        .ticket-event-body { padding:14px 16px; }
+        .ticket-event-name { font-size:14px; font-weight:700; color:var(--text1); margin-bottom:6px; }
+        .ticket-meta { font-size:12px; color:var(--text2); margin-bottom:8px; display:flex; flex-wrap:wrap; gap:8px; }
+        .ticket-meta span { display:flex; align-items:center; gap:4px; }
+        .ticket-price-row { display:flex; align-items:center; justify-content:space-between; }
+        .ticket-price { font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:700; color:#0d9488; }
+
+        .btn-sell {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:7px 14px; border-radius:8px;
+            background:linear-gradient(135deg,#0d9488,#0891b2);
+            color:white; border:none; font-size:12px; font-weight:700;
+            cursor:pointer; font-family:'Outfit',sans-serif;
+            transition:opacity 0.2s;
+        }
+        .btn-sell:hover { opacity:0.88; }
+        .btn-sell:disabled { opacity:0.4; cursor:not-allowed; }
+
+        /* ====== TRANSACTION TABLE ====== */
+        .transactions-table { width:100%; border-collapse:collapse; }
+        .transactions-table th {
+            padding:11px 16px; text-align:left;
+            font-size:11px; font-weight:700; color:var(--text2);
+            text-transform:uppercase; letter-spacing:0.5px;
+            border-bottom:1px solid var(--border);
+            background:rgba(255,255,255,0.02);
+        }
+        .transactions-table td {
+            padding:13px 16px; font-size:13px; color:var(--text1);
+            border-bottom:1px solid rgba(255,255,255,0.04);
+        }
+        .transactions-table tr:last-child td { border-bottom:none; }
+        .transactions-table tr:hover td { background:rgba(13,148,136,0.04); }
+        .tx-id { font-family:'JetBrains Mono',monospace; color:var(--text2); font-size:12px; }
+        .tx-montant { font-family:'JetBrains Mono',monospace; font-weight:700; color:#0d9488; }
+
+        /* ====== AGENT INFO CARD ====== */
+        .agent-hero-card {
+            background:linear-gradient(135deg,#0f3d3a 0%, #0c2d4a 100%);
+            border:1px solid rgba(13,148,136,0.3);
+            border-radius:16px; padding:24px 28px;
+            margin:0 32px 24px;
+            display:flex; align-items:center; gap:20px;
+            position:relative; overflow:hidden;
+        }
+        .agent-hero-card::before {
+            content:''; position:absolute; top:-60px; right:-60px;
+            width:200px; height:200px; border-radius:50%;
+            background:rgba(13,148,136,0.08);
+        }
+        .agent-hero-avatar {
+            width:72px; height:72px; border-radius:50%; overflow:hidden;
+            background:linear-gradient(135deg,#0d9488,#0891b2);
+            display:flex; align-items:center; justify-content:center;
+            font-size:28px; font-weight:800; color:white;
+            border:3px solid rgba(13,148,136,0.5); flex-shrink:0;
+            cursor:pointer; position:relative;
+        }
+        .agent-hero-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+        .agent-hero-avatar .avatar-cam-overlay {
+            position:absolute; inset:0; border-radius:50%;
+            background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center;
+            opacity:0; transition:opacity 0.2s; font-size:16px; color:white;
+        }
+        .agent-hero-avatar:hover .avatar-cam-overlay { opacity:1; }
+        .agent-hero-info h3 { font-size:18px; font-weight:800; color:white; margin-bottom:4px; }
+        .agent-hero-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+        .hero-chip {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:4px 12px; border-radius:20px;
+            background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.7);
+            font-size:12px; font-weight:600;
+        }
+        .hero-chip i { color:#0d9488; }
+    </style>
+</head>
+<body data-theme="dark">
+
+<!-- FLASH -->
+<div th:if="${param.success != null and param.success[0] == 'photo'}" class="flash-top" id="flashMsg">
+    <i class="fas fa-check-circle"></i> Photo de profil mise à jour !
+</div>
+<div th:if="${param.error != null}" class="flash-top error" id="flashMsg">
+    <i class="fas fa-exclamation-circle"></i>
+    <span th:if="${param.error[0] == 'empty'}">Aucun fichier sélectionné.</span>
+    <span th:if="${param.error[0] == 'invalidtype'}">Format invalide.</span>
+    <span th:if="${param.error[0] == 'tooLarge'}">Fichier trop grand — max 5 MB.</span>
+    <span th:if="${param.error[0] == 'upload'}">Erreur lors du téléchargement.</span>
+</div>
+
+<!-- MODAL UPLOAD PHOTO -->
+<div class="photo-modal-backdrop" id="photoModalBackdrop">
+    <div class="photo-modal">
+        <button class="photo-modal-close" onclick="closePhotoModal()"><i class="fas fa-times"></i></button>
+        <h3>Changer la photo</h3>
+        <p>JPG, PNG ou WebP — max 5 MB</p>
+        <div class="modal-avatar-preview" id="modalAvatarPreview"></div>
+        <form th:action="@{/agent/uploadProfileImage}" method="post" enctype="multipart/form-data" id="photoUploadForm">
+            <input type="file" id="photoFileInput" name="profileImage"
+                   accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
+        </form>
+        <button class="modal-pick-btn" onclick="document.getElementById('photoFileInput').click()">
+            <i class="fas fa-camera"></i> Choisir une photo
+        </button>
+        <button class="modal-confirm-btn" id="confirmBtn"
+                onclick="document.getElementById('photoUploadForm').submit()">
+            <i class="fas fa-check"></i> Confirmer
+        </button>
+        <br>
+        <button class="modal-cancel-btn" onclick="closePhotoModal()">Annuler</button>
+    </div>
+</div>
+
+<button class="mobile-menu-toggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon" style="background:linear-gradient(135deg,#0d9488,#0891b2);"><i class="fas fa-ticket-alt"></i></div>
+            <div>
+                <h1>TicketLine</h1>
+                <span class="admin-badge" style="background:rgba(13,148,136,0.2);color:#0d9488;">AGENT</span>
+            </div>
+        </div>
+
+        <div class="user-info" th:if="${agent}">
+            <div class="user-avatar-sidebar" id="sidebarAvatar" onclick="openPhotoModal()">
+                <img th:if="${agent.user != null and agent.user.profileImage != null and agent.user.profileImage != ''}"
+                     th:src="${agent.user.profileImage.startsWith('/') ? agent.user.profileImage : '/' + agent.user.profileImage}"
+                     alt="Photo" id="sidebarAvatarImg" onerror="this.style.display='none'">
+                <span th:if="${agent.user == null or agent.user.profileImage == null or agent.user.profileImage == ''}"
+                      th:text="${agent.prenom != null ? #strings.substring(agent.prenom,0,1).toUpperCase() : 'A'}"
+                      id="sidebarAvatarInitial">A</span>
+                <div class="avatar-cam-overlay"><i class="fas fa-camera"></i></div>
+            </div>
+            <div class="user-name" th:text="${agent.prenom != null ? agent.prenom + ' ' + (agent.nom != null ? agent.nom : '') : 'Agent'}">Agent</div>
+            <div style="font-size:11px;color:var(--text2);margin-bottom:6px;" th:text="${agent.agenceLocal != null ? agent.agenceLocal.nomAgence : ''}"></div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li class="nav-item"><a th:href="@{/homeAgent}" class="nav-link active"><i class="fas fa-home"></i> Tableau de bord</a></li>
+                <div class="admin-section">
+                    <div class="admin-section-title">Tickets</div>
+                    <li class="nav-item"><a th:href="@{/agent/tickets/vendre}" class="nav-link"><i class="fas fa-cash-register"></i> Vendre un Ticket</a></li>
+                    <li class="nav-item"><a th:href="@{/agent/tickets/valider}" class="nav-link"><i class="fas fa-qrcode"></i> Valider un Ticket</a></li>
+                    <li class="nav-item"><a th:href="@{/agent/transactions}" class="nav-link"><i class="fas fa-receipt"></i> Mes Transactions</a></li>
+                    <li class="nav-item"><a th:href="@{/agent/rapports}" class="nav-link"><i class="fas fa-chart-line"></i> Mes Rapports</a></li>
+                </div>
+                <div class="admin-section">
+                    <div class="admin-section-title">Informations</div>
+                    <li class="nav-item"><a th:href="@{/aide}" class="nav-link"><i class="fas fa-question-circle"></i> Aide</a></li>
+                    <li class="nav-item"><a th:href="@{/contact}" class="nav-link"><i class="fas fa-envelope"></i> Contact</a></li>
+                    <li class="nav-item"><a th:href="@{/documentation}" class="nav-link"><i class="fas fa-book"></i> Documentation</a></li>
+                </div>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a th:href="@{/logout}" class="nav-link" style="color:#f56565;" id="logoutLink">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="header-bar">
+            <div class="page-title">
+                <h2>🎫 Espace Agent <span class="admin-title" style="color:#0d9488;">| Local</span></h2>
+                <p th:if="${agent}"
+                   th:text="'Bonjour, ' + ${agent.prenom != null ? agent.prenom : 'Agent'} + ' ! Gérez vos ventes et tickets.'">Bonjour !</p>
+                <p th:unless="${agent}">Bienvenue sur votre espace agent.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <button class="theme-toggle" aria-label="Changer le thème">
+                    <span class="icon-light">☀️</span>
+                    <span class="icon-dark" style="display:none">🌙</span>
+                </button>
+                <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" th:if="${agent}"
+                     onclick="openPhotoModal()">
+                    <div class="user-avatar-header">
+                        <img th:if="${agent.user != null and agent.user.profileImage != null and agent.user.profileImage != ''}"
+                             th:src="${agent.user.profileImage.startsWith('/') ? agent.user.profileImage : '/' + agent.user.profileImage}"
+                             alt="Profil" id="headerAvatarImg" onerror="this.style.display='none'">
+                        <span th:if="${agent.user == null or agent.user.profileImage == null or agent.user.profileImage == ''}"
+                              th:text="${agent.prenom != null ? #strings.substring(agent.prenom,0,1).toUpperCase() : 'A'}"
+                              id="headerAvatarInitial">A</span>
+                    </div>
+                    <div class="user-name-header"
+                         th:text="${agent.prenom != null ? agent.prenom + ' ' + (agent.nom != null ? agent.nom : '') : 'Agent'}">Agent</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- AGENT HERO CARD -->
+        <div class="agent-hero-card" th:if="${agent}">
+            <div class="agent-hero-avatar" onclick="openPhotoModal()">
+                <img th:if="${agent.user != null and agent.user.profileImage != null and agent.user.profileImage != ''}"
+                     th:src="${agent.user.profileImage.startsWith('/') ? agent.user.profileImage : '/' + agent.user.profileImage}"
+                     alt="Profil" onerror="this.style.display='none'">
+                <span th:if="${agent.user == null or agent.user.profileImage == null or agent.user.profileImage == ''}"
+                      th:text="${agent.prenom != null ? #strings.substring(agent.prenom,0,1).toUpperCase() : 'A'}">A</span>
+                <div class="avatar-cam-overlay"><i class="fas fa-camera"></i></div>
+            </div>
+            <div class="agent-hero-info">
+                <h3 th:text="${agent.prenom != null ? agent.prenom + ' ' + (agent.nom != null ? agent.nom : '') : 'Agent Local'}">Agent</h3>
+                <div style="font-size:13px;color:rgba(255,255,255,0.6);" th:text="${agent.email}">email</div>
+                <div class="agent-hero-chips">
+                    <span class="hero-chip" th:if="${agent.telephone != null}">
+                        <i class="fas fa-phone"></i> <span th:text="${agent.telephone}">Tél</span>
+                    </span>
+                    <span class="hero-chip" th:if="${agent.agenceLocal != null}">
+                        <i class="fas fa-building"></i> <span th:text="${agent.agenceLocal.nomAgence}">Agence</span>
+                    </span>
+                    <span class="hero-chip" th:if="${agent.dateAjout != null}">
+                        <i class="fas fa-calendar-check"></i>
+                        <span th:text="'Depuis ' + ${#temporals.format(agent.dateAjout,'dd/MM/yyyy')}">Date</span>
+                    </span>
+                    <span class="hero-chip" th:if="${agent.adresse != null}">
+                        <i class="fas fa-map-marker-alt"></i> <span th:text="${agent.adresse}">Adresse</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <p class="stats-section-label">📊 Mes Statistiques</p>
+        <div class="stats-grid">
+            <div class="stat-card open">
+                <div class="stat-icon"><i class="fas fa-layer-group"></i></div>
+                <div class="stat-content">
+                    <h3 th:text="${totalTicketsDisponibles != null ? totalTicketsDisponibles : '0'}">0</h3>
+                    <p>Tickets disponibles</p>
+                </div>
+            </div>
+            <div class="stat-card pending">
+                <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+                <div class="stat-content">
+                    <h3 th:text="${ventesJour != null ? ventesJour : '0'}">0</h3>
+                    <p>Ventes aujourd'hui</p>
+                </div>
+            </div>
+            <div class="stat-card closed">
+                <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+                <div class="stat-content">
+                    <h3 th:text="${totalVentesAgent != null ? totalVentesAgent : '0'}">0</h3>
+                    <p>Total ventes</p>
+                </div>
+            </div>
+            <div class="stat-card admin">
+                <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                <div class="stat-content">
+                    <h3 th:text="${revenusTotal != null ? revenusTotal + ' HTG' : '0 HTG'}">0 HTG</h3>
+                    <p>Revenus générés</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-body">
+
+            <!-- ====== STOCK TICKETS ====== -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h3 class="section-title">🎟️ Tickets Disponibles</h3>
+                    <a th:href="@{/agent/tickets/vendre}" class="btn-create">
+                        <i class="fas fa-cash-register"></i> Vendre
+                    </a>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding:16px;"
+                     th:if="${ticketsDisponibles != null and not #lists.isEmpty(ticketsDisponibles)}">
+                    <div class="ticket-event-card" th:each="evenement : ${ticketsDisponibles}">
+                        <div class="ticket-event-img">
+                            <img th:if="${evenement.photoUrl != null and evenement.photoUrl != ''}"
+                                 th:src="${evenement.photoUrl}" alt="Évènement"
+                                 onerror="this.onerror=null;">
+                            <img th:if="${(evenement.photoUrl == null or evenement.photoUrl == '') and evenement.imageFileName != null}"
+                                 th:src="@{'/uploads/events/' + ${evenement.imageFileName}}" alt="Évènement"
+                                 onerror="this.onerror=null;">
+                            <div th:if="${evenement.photoUrl == null and evenement.imageFileName == null}" class="no-image">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <span th:if="${evenement.nombreTickets != null}"
+                                  th:class="${evenement.nombreTickets == 0} ? 'ticket-stock-badge badge-sold-out' :
+                                            (${evenement.nombreTickets < 10} ? 'ticket-stock-badge badge-low' :
+                                             'ticket-stock-badge badge-available')"
+                                  th:text="${evenement.nombreTickets == 0} ? 'Épuisé' :
+                                           (${evenement.nombreTickets < 10} ? evenement.nombreTickets + ' restants' :
+                                            evenement.nombreTickets + ' dispo')">Dispo</span>
+                        </div>
+                        <div class="ticket-event-body">
+                            <div class="ticket-event-name" th:text="${evenement.titre != null ? evenement.titre : '—'}">Titre</div>
+                            <div class="ticket-meta">
+                                <span th:if="${evenement.dateDebut != null}">
+                                    <i class="fas fa-calendar"></i>
+                                    <span th:text="${#temporals.format(evenement.dateDebut,'dd/MM/yyyy')}">Date</span>
+                                </span>
+                                <span th:if="${evenement.categorie != null}">
+                                    <i class="fas fa-tag"></i>
+                                    <span th:text="${evenement.categorie}">Cat</span>
+                                </span>
+                            </div>
+                            <div class="ticket-price-row">
+                                <span class="ticket-price"
+                                      th:text="${evenement.prixVente != null ? evenement.prixVente + ' HTG' : 'Gratuit'}">0 HTG</span>
+                                <button class="btn-sell"
+                                        th:if="${evenement.id != null}"
+                                        th:disabled="${evenement.nombreTickets == null or evenement.nombreTickets == 0}"
+                                        th:data-id="${evenement.id}"
+                                        onclick="window.location.href='/agent/tickets/vendre?evenementId=' + this.dataset.id">
+                                    <i class="fas fa-cash-register"></i>
+                                    <span th:text="${evenement.nombreTickets == 0} ? 'Épuisé' : 'Vendre'">Vendre</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${ticketsDisponibles == null or #lists.isEmpty(ticketsDisponibles)}"
+                     style="text-align:center;padding:44px 20px;">
+                    <i class="fas fa-inbox" style="font-size:52px;color:var(--border);margin-bottom:14px;display:block;"></i>
+                    <p style="color:var(--text2);">Aucun ticket disponible en stock.</p>
+                </div>
+            </div>
+
+            <!-- ====== TRANSACTIONS RECENTES ====== -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h3 class="section-title">🧾 Transactions Récentes</h3>
+                    <a th:href="@{/agent/transactions}" class="btn-create">
+                        <i class="fas fa-list"></i> Historique complet
+                    </a>
+                </div>
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Évènement</th><th>Client</th>
+                            <th>Qté</th><th>Montant</th><th>Date</th><th>PDF</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <th:block th:if="${recentTransactions != null and not #lists.isEmpty(recentTransactions)}">
+                            <tr th:each="tx : ${recentTransactions}">
+                                <td class="tx-id" th:text="'#' + ${tx.id}">#001</td>
+                                <td style="font-weight:600;" th:text="${tx.evenement != null ? tx.evenement.titre : '—'}">—</td>
+                                <td th:text="${tx.user != null ? tx.user.username : '—'}">—</td>
+                                <td th:text="${tx.nombreTicket != null ? tx.nombreTicket : '0'}">0</td>
+                                <td class="tx-montant" th:text="${tx.montantTotal != null ? tx.montantTotal + ' HTG' : '—'}">—</td>
+                                <td th:text="${tx.dateVente != null ? #temporals.format(tx.dateVente,'dd/MM/yyyy HH:mm') : '—'}">—</td>
+                                <td>
+                                    <!-- ✅ Télécharger PDF ticket -->
+                                    <a th:href="@{/tickets/{id}/pdf(id=${tx.id})}"
+                                       class="btn-sell" style="font-size:11px;padding:5px 10px;text-decoration:none;">
+                                        <i class="fas fa-download"></i> PDF
+                                    </a>
+                                </td>
+                            </tr>
+                        </th:block>
+                        <tr th:if="${recentTransactions == null or #lists.isEmpty(recentTransactions)}">
+                            <td colspan="7" style="text-align:center;padding:36px;color:var(--text2);">
+                                <i class="fas fa-receipt" style="font-size:36px;opacity:0.2;display:block;margin-bottom:10px;"></i>
+                                Aucune transaction récente
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ====== RAPPORT AGENT ====== -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h3 class="section-title">📊 Mon Rapport</h3>
+                    <a th:href="@{/agent/rapports}" class="btn-create">
+                        <i class="fas fa-chart-line"></i> Rapport complet
+                    </a>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:16px;">
+                    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px;">
+                        <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Total ventes</div>
+                        <div style="font-size:24px;font-weight:800;color:var(--text1);" th:text="${totalVentesAgent != null ? totalVentesAgent : '0'}">0</div>
+                    </div>
+                    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px;">
+                        <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Revenus générés</div>
+                        <div style="font-size:24px;font-weight:800;color:#0d9488;" th:text="${revenusTotal != null ? revenusTotal + ' HTG' : '0 HTG'}">0 HTG</div>
+                    </div>
+                    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px;">
+                        <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Ventes aujourd'hui</div>
+                        <div style="font-size:24px;font-weight:800;color:#ed8936;" th:text="${ventesJour != null ? ventesJour : '0'}">0</div>
+                    </div>
+                    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px;">
+                        <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Tickets restants</div>
+                        <div style="font-size:24px;font-weight:800;color:#9f7aea;" th:text="${totalTicketsDisponibles != null ? totalTicketsDisponibles : '0'}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== ACTIONS RAPIDES ====== -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h3 class="section-title">⚡ Actions Rapides</h3>
+                </div>
+                <div class="quick-actions-grid">
+                    <div class="action-card" onclick="window.location.href='/agent/tickets/vendre'">
+                        <div class="action-icon" style="background:linear-gradient(135deg,#0d9488,#0891b2);"><i class="fas fa-cash-register"></i></div>
+                        <h4>Vendre un Ticket</h4>
+                        <p>Effectuer une nouvelle vente</p>
+                    </div>
+                    <div class="action-card" onclick="window.location.href='/agent/tickets/valider'">
+                        <div class="action-icon" style="background:linear-gradient(135deg,#9f7aea,#805ad5);"><i class="fas fa-qrcode"></i></div>
+                        <h4>Valider un Ticket</h4>
+                        <p>Scanner le QR code à l'entrée</p>
+                    </div>
+                    <div class="action-card" onclick="window.location.href='/agent/transactions'">
+                        <div class="action-icon" style="background:linear-gradient(135deg,#ed8936,#dd6b20);"><i class="fas fa-receipt"></i></div>
+                        <h4>Mes Transactions</h4>
+                        <p>Voir l'historique complet</p>
+                    </div>
+                    <div class="action-card" onclick="openPhotoModal()">
+                        <div class="action-icon" style="background:linear-gradient(135deg,#4299e1,#3182ce);"><i class="fas fa-camera"></i></div>
+                        <h4>Changer Photo</h4>
+                        <p>Modifier ma photo de profil</p>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end content-body -->
+
+        <!-- FOOTER -->
+        <footer class="main-footer">
+            <p>&copy; <span id="currentYear"></span> TicketLine — Espace Agent Local</p>
+            <p style="margin-top:10px;opacity:0.8;">
+                <a th:href="@{/aide}">Aide</a> &nbsp;|&nbsp;
+                <a th:href="@{/contact}">Contact</a> &nbsp;|&nbsp;
+                <a th:href="@{/logout}" style="color:var(--red);" id="footerLogout">
+                    <i class="fas fa-sign-out-alt"></i> Déconnexion
+                </a>
+            </p>
+            <div style="margin-top:12px;font-size:0.8rem;opacity:0.6;">
+                Connecté en tant que :
+                <strong th:text="${agent != null ? (agent.prenom != null ? agent.prenom + ' ' + (agent.nom != null ? agent.nom : '') : 'Agent') : 'Agent'}">Agent</strong>
+                <span th:if="${agent != null and agent.agenceLocal != null}">
+                    &nbsp;—&nbsp; <span th:text="${agent.agenceLocal.nomAgence}">Agence</span>
+                </span>
+            </div>
+        </footer>
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Theme
+    const body      = document.body;
+    const toggle    = document.querySelector('.theme-toggle');
+    const iconLight = toggle.querySelector('.icon-light');
+    const iconDark  = toggle.querySelector('.icon-dark');
+    const applyTheme = (theme) => {
+        body.setAttribute('data-theme', theme);
+        iconLight.style.display = theme === 'dark' ? 'none' : '';
+        iconDark.style.display  = theme === 'dark' ? ''     : 'none';
+    };
+    applyTheme(localStorage.getItem('theme') || 'dark');
+    toggle.addEventListener('click', () => {
+        const next = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        applyTheme(next); localStorage.setItem('theme', next);
+    });
+
+    // Mobile
+    const mobileBtn = document.querySelector('.mobile-menu-toggle');
+    const sidebar   = document.querySelector('.sidebar');
+    const checkMobile = () => {
+        mobileBtn.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+        if (window.innerWidth > 768) sidebar.classList.remove('active');
+    };
+    mobileBtn?.addEventListener('click', () => sidebar.classList.toggle('active'));
+    window.addEventListener('resize', checkMobile);
+    checkMobile();
+
+    // Logout
+    document.querySelectorAll('#logoutLink, #footerLogout').forEach(link => {
+        link.addEventListener('click', e => {
+            if (!confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) e.preventDefault();
+        });
+    });
+
+    // Flash
+    const flash = document.getElementById('flashMsg');
+    if (flash) setTimeout(() => { flash.style.opacity = '0'; }, 4000);
+
+    // Modal photo — init preview
+    const sidebarImg   = document.getElementById('sidebarAvatarImg');
+    const sidebarInit  = document.getElementById('sidebarAvatarInitial');
+    const modalPreview = document.getElementById('modalAvatarPreview');
+    if (sidebarImg && sidebarImg.src && sidebarImg.complete && sidebarImg.naturalWidth > 0) {
+        modalPreview.innerHTML = '<img src="' + sidebarImg.src + '" alt="Preview">';
+    } else if (sidebarInit) {
+        modalPreview.textContent = sidebarInit.textContent;
+    }
+
+    document.getElementById('photoFileInput').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) { alert('Fichier trop grand — max 5 MB'); this.value = ''; return; }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            modalPreview.innerHTML = '<img src="' + e.target.result + '" alt="Preview">';
+            document.getElementById('confirmBtn').classList.add('visible');
+        };
+        reader.readAsDataURL(file);
+    });
+});
+
+function openPhotoModal() {
+    document.getElementById('photoModalBackdrop').classList.add('active');
+}
+function closePhotoModal() {
+    document.getElementById('photoModalBackdrop').classList.remove('active');
+    document.getElementById('photoFileInput').value = '';
+    document.getElementById('confirmBtn').classList.remove('visible');
+    const sidebarImg   = document.getElementById('sidebarAvatarImg');
+    const sidebarInit  = document.getElementById('sidebarAvatarInitial');
+    const modalPreview = document.getElementById('modalAvatarPreview');
+    if (sidebarImg && sidebarImg.complete && sidebarImg.naturalWidth > 0) {
+        modalPreview.innerHTML = '<img src="' + sidebarImg.src + '" alt="Preview">';
+    } else if (sidebarInit) {
+        modalPreview.textContent = sidebarInit.textContent;
+    }
+}
+document.getElementById('photoModalBackdrop')?.addEventListener('click', function(e) {
+    if (e.target === this) closePhotoModal();
+});
+</script>
+</body>
+</html>

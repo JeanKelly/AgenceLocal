@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Agents</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+            padding: 40px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        h2 { font-size: 26px; color: #1a1a2e; font-weight: 700; }
+        .btn-group { display: flex; gap: 10px; align-items: center; }
+        .btn-back {
+            background: #f0f0f0;
+            color: #555;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .btn-back:hover { background: #e0e0e0; color: #333; }
+        .btn-add {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn-add:hover { opacity: 0.85; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        thead th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        tbody tr { border-bottom: 1px solid #f0f0f0; transition: background 0.15s; }
+        tbody tr:hover { background: #f8f7ff; }
+        tbody td { padding: 14px 16px; font-size: 14px; color: #444; }
+        .badge-agence {
+            background: #ede9fe;
+            color: #6d28d9;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .btn-delete:hover { background: #fecaca; }
+        .empty-msg { text-align: center; padding: 40px; color: #aaa; font-size: 15px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h2>&#128101; Liste des Agents</h2>
+        <div class="btn-group">
+            <a th:href="@{/homeAdmin}" class="btn-back">&#8592; Tableau de bord</a>
+            <a th:href="@{/admin/agents/add}" class="btn-add">+ Ajouter un Agent</a>
+        </div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th><th>Nom Complet</th><th>Email</th><th>Agence</th><th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:if="${#lists.isEmpty(agents)}">
+                <td colspan="5" class="empty-msg">Aucun agent trouvé.</td>
+            </tr>
+            <tr th:each="a : ${agents}">
+                <td th:text="${a.id}"></td>
+                <td th:text="${a.nom + ' ' + a.prenom}"></td>
+                <td th:text="${a.email}"></td>
+                <td><span class="badge-agence" th:text="${a.agenceLocal != null ? a.agenceLocal.nomAgence : 'N/A'}"></span></td>
+                <td><a th:href="@{'/admin/agents/delete/' + ${a.id}}" class="btn-delete">Supprimer</a></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

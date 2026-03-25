@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confidentialité — TicketLine</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; }
+
+        .top-nav { background: rgba(255,255,255,0.04); backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; }
+        .nav-brand { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800;
+            color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .nav-brand i { color: #4e73df; }
+        .btn-back { background: rgba(78,115,223,0.15); color: #4e73df; border: 1px solid rgba(78,115,223,0.3);
+            padding: 8px 20px; border-radius: 8px; text-decoration: none; font-size: 0.9rem; transition: .2s; }
+        .btn-back:hover { background: #4e73df; color: #fff; }
+
+        .hero { padding: 70px 40px 50px; text-align: center;
+            background: linear-gradient(135deg, #1a1f35 0%, #0f1117 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .hero h1 { font-family: 'Syne', sans-serif; font-size: 2.6rem; font-weight: 800;
+            background: linear-gradient(135deg,#fff,#4e73df); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; margin-bottom: 14px; }
+        .hero p { color: #64748b; font-size: 0.9rem; }
+
+        /* Layout */
+        .layout { max-width: 1000px; margin: 0 auto; padding: 60px 24px;
+            display: grid; grid-template-columns: 240px 1fr; gap: 40px; align-items: start; }
+
+        /* Sommaire */
+        .toc { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px; padding: 24px; position: sticky; top: 24px; }
+        .toc h4 { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700;
+            color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .toc h4 i { color: #4e73df; }
+        .toc a { display: block; color: #64748b; text-decoration: none; font-size: 0.85rem;
+            padding: 6px 0; border-left: 2px solid transparent; padding-left: 12px;
+            transition: .2s; }
+        .toc a:hover, .toc a.active { color: #4e73df; border-left-color: #4e73df; }
+
+        /* Article */
+        .article section { margin-bottom: 44px; }
+        .article h2 { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700;
+            color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+            padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .article h2 i { color: #4e73df; font-size: 1rem; }
+        .article p { color: #94a3b8; line-height: 1.8; margin-bottom: 14px; font-size: 0.93rem; }
+        .article ul { color: #94a3b8; padding-left: 20px; line-height: 1.9; font-size: 0.93rem; }
+        .article ul li { margin-bottom: 6px; }
+        .article strong { color: #e2e8f0; }
+
+        .badge-date { background: rgba(78,115,223,0.15); color: #4e73df; border: 1px solid rgba(78,115,223,0.25);
+            padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; display: inline-block; margin-bottom: 32px; }
+
+        .highlight-box { background: rgba(78,115,223,0.08); border: 1px solid rgba(78,115,223,0.2);
+            border-radius: 10px; padding: 18px 22px; margin: 16px 0; }
+        .highlight-box p { margin: 0; color: #a5b4fc; }
+
+        @media (max-width: 768px) {
+            .layout { grid-template-columns: 1fr; }
+            .toc { position: static; }
+        }
+
+        .page-footer { background: rgba(255,255,255,0.03); border-top: 1px solid rgba(255,255,255,0.07);
+            text-align: center; padding: 28px; color: #475569; font-size: 0.88rem; }
+        .page-footer a { color: #4e73df; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <a th:href="@{/homeUser}" href="#" class="nav-brand">
+        <i class="fas fa-ticket-alt"></i> TicketLine
+    </a>
+    <a th:href="@{/homeUser}" href="#" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</nav>
+
+<div class="hero">
+    <h1><i class="fas fa-shield-alt" style="font-size:2rem;"></i> Politique de confidentialité</h1>
+    <p>Dernière mise à jour : <strong style="color:#e2e8f0;">Janvier 2025</strong></p>
+</div>
+
+<div class="layout">
+
+    <!-- Sommaire -->
+    <aside class="toc">
+        <h4><i class="fas fa-list"></i> Sommaire</h4>
+        <a href="#collecte">1. Données collectées</a>
+        <a href="#utilisation">2. Utilisation</a>
+        <a href="#partage">3. Partage</a>
+        <a href="#securite">4. Sécurité</a>
+        <a href="#cookies">5. Cookies</a>
+        <a href="#droits">6. Vos droits</a>
+        <a href="#conservation">7. Conservation</a>
+        <a href="#contact">8. Nous contacter</a>
+    </aside>
+
+    <!-- Contenu -->
+    <article class="article">
+
+        <div class="badge-date"><i class="fas fa-calendar-alt"></i> En vigueur depuis janvier 2025</div>
+
+        <p style="color:#94a3b8;line-height:1.8;margin-bottom:36px;font-size:0.95rem;">
+            TicketLine s'engage à protéger votre vie privée. Cette politique décrit comment nous collectons,
+            utilisons et protégeons vos informations personnelles lorsque vous utilisez notre plateforme.
+        </p>
+
+        <section id="collecte">
+            <h2><i class="fas fa-database"></i> 1. Données collectées</h2>
+            <p>Nous collectons les informations suivantes lors de votre utilisation de TicketLine :</p>
+            <ul>
+                <li><strong>Informations d'identification :</strong> nom d'utilisateur, adresse e-mail, mot de passe (chiffré)</li>
+                <li><strong>Photo de profil :</strong> image téléchargée volontairement</li>
+                <li><strong>Données de transaction :</strong> historique d'achats, billets acquis</li>
+                <li><strong>Données de navigation :</strong> adresse IP, type de navigateur, pages visitées</li>
+            </ul>
+        </section>
+
+        <section id="utilisation">
+            <h2><i class="fas fa-cogs"></i> 2. Utilisation des données</h2>
+            <p>Vos données sont utilisées uniquement pour :</p>
+            <ul>
+                <li>Gérer votre compte et votre accès à la plateforme</li>
+                <li>Traiter vos achats de billets et envoyer des confirmations</li>
+                <li>Vous envoyer des notifications liées à vos évènements</li>
+                <li>Améliorer nos services et la sécurité de la plateforme</li>
+            </ul>
+            <div class="highlight-box">
+                <p><i class="fas fa-info-circle" style="margin-right:8px;"></i>
+                Nous n'utilisons jamais vos données à des fins publicitaires ni ne les vendons à des tiers.</p>
+            </div>
+        </section>
+
+        <section id="partage">
+            <h2><i class="fas fa-share-alt"></i> 3. Partage des données</h2>
+            <p>
+                TicketLine <strong>ne vend pas</strong> et <strong>ne loue pas</strong> vos données personnelles.
+                Nous pouvons partager certaines informations uniquement dans les cas suivants :
+            </p>
+            <ul>
+                <li>Avec les organisateurs d'évènements pour valider votre billet</li>
+                <li>Avec nos prestataires de paiement (traitement sécurisé uniquement)</li>
+                <li>Si requis par la loi ou une autorité compétente</li>
+            </ul>
+        </section>
+
+        <section id="securite">
+            <h2><i class="fas fa-lock"></i> 4. Sécurité des données</h2>
+            <p>
+                Nous mettons en œuvre des mesures de sécurité techniques et organisationnelles
+                pour protéger vos données :
+            </p>
+            <ul>
+                <li>Chiffrement des mots de passe avec <strong>BCrypt</strong></li>
+                <li>Connexions sécurisées via <strong>HTTPS/SSL</strong></li>
+                <li>Accès restreint aux données selon les rôles (ADMIN, AGENT, USER)</li>
+                <li>Sessions sécurisées avec Spring Security</li>
+            </ul>
+        </section>
+
+        <section id="cookies">
+            <h2><i class="fas fa-cookie-bite"></i> 5. Cookies</h2>
+            <p>
+                TicketLine utilise des cookies de session pour maintenir votre connexion active.
+                Ces cookies sont <strong>strictement nécessaires</strong> au fonctionnement du site
+                et ne sont pas utilisés à des fins de traçage ou de publicité.
+            </p>
+            <p>Vous pouvez désactiver les cookies dans les paramètres de votre navigateur,
+               mais cela peut affecter le fonctionnement de la plateforme.</p>
+        </section>
+
+        <section id="droits">
+            <h2><i class="fas fa-user-shield"></i> 6. Vos droits</h2>
+            <p>Vous disposez des droits suivants concernant vos données personnelles :</p>
+            <ul>
+                <li><strong>Droit d'accès :</strong> consulter les données que nous détenons sur vous</li>
+                <li><strong>Droit de rectification :</strong> corriger des informations inexactes</li>
+                <li><strong>Droit à l'effacement :</strong> demander la suppression de votre compte</li>
+                <li><strong>Droit à la portabilité :</strong> recevoir vos données dans un format lisible</li>
+            </ul>
+            <p>Pour exercer ces droits, contactez-nous via la page
+                <a th:href="@{/contact}" href="contact.html" style="color:#4e73df;">Nous contacter</a>.</p>
+        </section>
+
+        <section id="conservation">
+            <h2><i class="fas fa-archive"></i> 7. Conservation des données</h2>
+            <p>
+                Vos données sont conservées pendant la durée de votre utilisation active du service,
+                plus <strong>12 mois</strong> après votre dernière connexion.
+                Les données de transaction sont conservées <strong>5 ans</strong> à des fins légales et comptables.
+            </p>
+        </section>
+
+        <section id="contact">
+            <h2><i class="fas fa-envelope"></i> 8. Nous contacter</h2>
+            <p>
+                Pour toute question relative à cette politique de confidentialité ou à vos données personnelles,
+                contactez notre délégué à la protection des données :
+            </p>
+            <div class="highlight-box">
+                <p>
+                    <i class="fas fa-envelope" style="margin-right:8px;"></i>
+                    <strong>privacy@ticketline.ht</strong><br>
+                    <i class="fas fa-map-marker-alt" style="margin-right:8px;margin-top:6px;display:inline-block;"></i>
+                    TicketLine — Pétion-Ville, Port-au-Prince, Haïti
+                </p>
+            </div>
+        </section>
+
+    </article>
+</div>
+
+<footer class="page-footer">
+    <p>&copy; <span id="yr"></span> TicketLine &nbsp;•&nbsp;
+        <a th:href="@{/aide}">Centre d'aide</a> &nbsp;•&nbsp;
+        <a th:href="@{/contact}">Nous contacter</a> &nbsp;•&nbsp;
+        <a th:href="@{/confidentialite}">Confidentialité</a>
+    </p>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+// Active link nan sommaire selon scroll
+const sections = document.querySelectorAll('section[id]');
+const tocLinks  = document.querySelectorAll('.toc a');
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+});
+</script>
+</body>
+</html>

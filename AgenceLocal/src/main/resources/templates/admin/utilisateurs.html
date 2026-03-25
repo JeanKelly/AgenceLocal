@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utilisateurs — TicketLine</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .page-wrapper { margin-left: 260px; padding: 32px; min-height: 100vh; }
+        .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+        .page-header h1 { font-size: 24px; font-weight: 800; color: var(--text1); display: flex; align-items: center; gap: 10px; }
+        .page-header p  { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+        /* FILTRES */
+        .filter-bar {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 14px 20px;
+            margin-bottom: 20px; flex-wrap: wrap;
+        }
+        .search-box {
+            display: flex; align-items: center; gap: 8px;
+            padding: 9px 14px; background: var(--bg);
+            border: 1.5px solid var(--border); border-radius: 10px;
+            flex: 1; min-width: 200px; transition: border 0.2s;
+        }
+        .search-box:focus-within { border-color: #4299e1; }
+        .search-box input { background: none; border: none; outline: none; color: var(--text1); font-size: 13px; font-family: 'Outfit', sans-serif; width: 100%; }
+        .search-box i { color: var(--text2); font-size: 12px; flex-shrink: 0; }
+        .filter-select {
+            padding: 9px 14px; background: var(--bg);
+            border: 1.5px solid var(--border); border-radius: 10px;
+            color: var(--text1); font-size: 13px;
+            font-family: 'Outfit', sans-serif; outline: none; cursor: pointer;
+            transition: border 0.2s;
+        }
+        .filter-select:focus { border-color: #4299e1; }
+        .filter-count { font-size: 13px; color: var(--text2); margin-left: auto; white-space: nowrap; }
+
+        /* TABLEAU */
+        .users-section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+        .users-section-header {
+            padding: 18px 24px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .ush-left { display: flex; align-items: center; gap: 12px; }
+        .ush-icon { width: 38px; height: 38px; border-radius: 10px; background: rgba(66,153,225,0.15); color: #4299e1; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+        .ush-title { font-size: 15px; font-weight: 700; color: var(--text1); }
+        .ush-count { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+        table.ut { width: 100%; border-collapse: collapse; }
+        table.ut th {
+            padding: 12px 18px; text-align: left;
+            font-size: 11px; font-weight: 700; color: var(--text2);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255,255,255,0.02);
+        }
+        table.ut td {
+            padding: 14px 18px; font-size: 13px; color: var(--text1);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            vertical-align: middle;
+        }
+        table.ut tr:last-child td { border-bottom: none; }
+        table.ut tr:hover td { background: rgba(66,153,225,0.04); }
+
+        /* AVATAR DANS TABLE */
+        .user-avatar-table {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: linear-gradient(135deg,#4299e1,#3182ce);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700; color: white;
+            flex-shrink: 0;
+        }
+        .user-avatar-table img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+        .user-cell { display: flex; align-items: center; gap: 10px; }
+        .user-cell-name  { font-weight: 600; color: var(--text1); }
+        .user-cell-email { font-size: 12px; color: var(--text2); margin-top: 1px; }
+
+        .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .badge-admin  { background: rgba(245,101,101,0.15); color: #f56565; }
+        .badge-agent  { background: rgba(66,153,225,0.15);  color: #4299e1; }
+        .badge-user   { background: rgba(72,187,120,0.15);  color: #48bb78; }
+
+        .empty-state { text-align: center; padding: 60px; color: var(--text2); }
+        .empty-state i { font-size: 48px; opacity: 0.1; display: block; margin-bottom: 14px; }
+
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; font-family: 'Outfit', sans-serif; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-primary   { background: linear-gradient(135deg,#4299e1,#3182ce); color: white; }
+        .btn-secondary { background: var(--border); color: var(--text2); }
+
+        .pagination {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 24px; border-top: 1px solid var(--border);
+            font-size: 13px; color: var(--text2);
+        }
+        .page-info { display: flex; align-items: center; gap: 8px; }
+        .page-info span { font-weight: 600; color: var(--text1); }
+
+        @media (max-width: 900px) {
+            .page-wrapper { margin-left: 0; padding: 16px; }
+            .filter-bar { gap: 8px; }
+            table.ut th:nth-child(4), table.ut td:nth-child(4) { display: none; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-icon"><i class="fas fa-ticket-alt"></i></div>
+        <div><h1>TicketLine</h1><span class="admin-badge">ADMIN</span></div>
+    </div>
+    <div class="user-info" th:if="${user}">
+        <div class="user-avatar-sidebar">
+            <img th:if="${user.profileImage != null and user.profileImage != ''}"
+                 th:src="@{${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}}"
+                 alt="Profil" onerror="this.style.display='none'">
+            <span th:if="${user.profileImage == null or user.profileImage == ''}"
+                  th:text="${user.username != null ? #strings.substring(user.username,0,1).toUpperCase() : 'A'}">A</span>
+        </div>
+        <div class="user-name" th:text="${user.username}">Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/homeAdmin}" class="nav-link"><i class="fas fa-home"></i> Tableau de bord</a></li>
+            <li class="nav-item"><a th:href="@{/admin/agences}" class="nav-link"><i class="fas fa-building"></i> Agences</a></li>
+            <div class="admin-section">
+                <div class="admin-section-title">Administration</div>
+                <li class="nav-item"><a th:href="@{/admin/evenements}" class="nav-link"><i class="fas fa-calendar-plus"></i> Évènements</a></li>
+                <li class="nav-item"><a th:href="@{/admin/agents}" class="nav-link"><i class="fas fa-user-tie"></i> Agents</a></li>
+                <li class="nav-item"><a th:href="@{/admin/rapports}" class="nav-link"><i class="fas fa-chart-bar"></i> Rapports</a></li>
+                <li class="nav-item"><a th:href="@{/admin/utilisateurs}" class="nav-link active"><i class="fas fa-users"></i> Utilisateurs</a></li>
+            </div>
+            <li class="nav-item"><a th:href="@{/statistiques}" class="nav-link"><i class="fas fa-chart-pie"></i> Statistiques</a></li>
+            <li class="nav-item"><a th:href="@{/parametres}" class="nav-link"><i class="fas fa-sliders-h"></i> Paramètres</a></li>
+        </ul>
+    </nav>
+    <div class="sidebar-footer">
+        <ul class="nav-list">
+            <li class="nav-item"><a th:href="@{/logout}" class="nav-link" style="color:#f56565;"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+        </ul>
+    </div>
+</aside>
+
+<div class="page-wrapper">
+
+    <div class="page-header">
+        <div>
+            <h1><i class="fas fa-users" style="color:#4299e1;"></i> Utilisateurs</h1>
+            <p th:text="${users != null ? #lists.size(users) + ' compte(s) enregistré(s) dans le système' : 'Gestion des comptes utilisateurs'}">Gestion des comptes</p>
+        </div>
+        <a th:href="@{/homeAdmin}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Retour</a>
+    </div>
+
+    <!-- FILTRES -->
+    <div class="filter-bar">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Rechercher par nom, email..." oninput="filterUsers()">
+        </div>
+        <select class="filter-select" id="roleFilter" onchange="filterUsers()">
+            <option value="">Tous les rôles</option>
+            <option value="ROLE_ADMIN">Admin</option>
+            <option value="ROLE_AGENT">Agent</option>
+            <option value="ROLE_USER">Utilisateur</option>
+        </select>
+        <span class="filter-count" id="filterCount">
+            <span th:text="${users != null ? #lists.size(users) : '0'}">0</span> résultat(s)
+        </span>
+    </div>
+
+    <!-- TABLEAU -->
+    <div class="users-section">
+        <div class="users-section-header">
+            <div class="ush-left">
+                <div class="ush-icon"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="ush-title">Liste des Utilisateurs</div>
+                    <div class="ush-count" th:text="${users != null ? #lists.size(users) + ' compte(s)' : '0 compte'}">0 compte</div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${users != null and not #lists.isEmpty(users)}">
+            <table class="ut" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Utilisateur</th>
+                        <th>Rôle</th>
+                        <th>Sexe</th>
+                        <th>Agence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u, uStat : ${users}">
+                        <td style="color:var(--text2);" th:text="${uStat.count}">1</td>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar-table">
+                                    <img th:if="${u.profileImage != null and u.profileImage != ''}"
+                                         th:src="@{${u.profileImage.startsWith('/') ? u.profileImage : '/' + u.profileImage}}"
+                                         alt="Avatar" onerror="this.style.display='none'">
+                                    <span th:if="${u.profileImage == null or u.profileImage == ''}"
+                                          th:text="${u.username != null ? #strings.substring(u.username,0,1).toUpperCase() : '?'}">?</span>
+                                </div>
+                                <div>
+                                    <div class="user-cell-name" th:text="${u.username != null ? u.username : '—'}">—</div>
+                                    <div class="user-cell-email" th:text="${u.email != null ? u.email : '—'}">—</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span th:if="${u.role != null and u.role.name() == 'ROLE_ADMIN'}"  class="badge badge-admin"><i class="fas fa-shield-alt"></i> Admin</span>
+                            <span th:if="${u.role != null and u.role.name() == 'ROLE_AGENT'}"  class="badge badge-agent"><i class="fas fa-user-tie"></i> Agent</span>
+                            <span th:if="${u.role != null and u.role.name() == 'ROLE_USER'}"   class="badge badge-user"><i class="fas fa-user"></i> User</span>
+                            <span th:if="${u.role == null}" class="badge" style="background:var(--border);color:var(--text2);">—</span>
+                        </td>
+                        <td th:text="${u.sexe != null ? u.sexe : '—'}">—</td>
+                        <td th:text="${u.agenceLocal != null ? u.agenceLocal.nomAgence : '—'}">—</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${users == null or #lists.isEmpty(users)}" class="empty-state">
+            <i class="fas fa-users-slash"></i>
+            <p>Aucun utilisateur enregistré.</p>
+        </div>
+
+        <div class="pagination" th:if="${users != null and not #lists.isEmpty(users)}">
+            <span class="page-info">Total : <span th:text="${#lists.size(users)}">0</span> utilisateur(s)</span>
+            <span style="font-size:12px;color:var(--text2);">Dernière mise à jour : <span id="lastUpdate">—</span></span>
+        </div>
+    </div>
+
+    <footer class="main-footer" style="margin-top:28px;">
+        <p>&copy; <span id="currentYear"></span> TicketLine — Gestion des utilisateurs.</p>
+    </footer>
+</div>
+
+<script>
+const saved = localStorage.getItem('theme') || 'dark';
+document.body.setAttribute('data-theme', saved);
+document.getElementById('currentYear').textContent = new Date().getFullYear();
+if (document.getElementById('lastUpdate')) {
+    document.getElementById('lastUpdate').textContent = new Date().toLocaleDateString('fr-FR');
+}
+
+function filterUsers() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const role   = document.getElementById('roleFilter').value.toLowerCase();
+    const rows   = document.querySelectorAll('#usersTable tbody tr');
+    let count = 0;
+    rows.forEach(row => {
+        const text     = row.textContent.toLowerCase();
+        const matchQ   = text.includes(search);
+        const matchR   = role === '' || text.includes(role);
+        const visible  = matchQ && matchR;
+        row.style.display = visible ? '' : 'none';
+        if (visible) count++;
+    });
+    document.getElementById('filterCount').textContent = count + ' résultat(s)';
+}
+</script>
+</body>
+</html>
