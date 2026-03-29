@@ -229,7 +229,8 @@
                     <span class="icon-light">☀️</span>
                     <span class="icon-dark" style="display:none">🌙</span>
                 </button>
-                <div style="display:flex;align-items:center;gap:10px;" th:if="${user}" onclick="openPhotoModal()" style="cursor:pointer;">
+                <!-- FIX: retire double style= , konbine yo an yon sèl -->
+                <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" th:if="${user}" onclick="openPhotoModal()">
                     <div class="user-avatar-header">
                         <img th:if="${user.profileImage != null and user.profileImage != ''}"
                              th:src="${user.profileImage.startsWith('/') ? user.profileImage : '/' + user.profileImage}"
@@ -300,7 +301,6 @@
                                  style="width:100%;height:100%;background:linear-gradient(135deg,#4299e1,#3182ce);display:flex;align-items:center;justify-content:center;color:white;">
                                 <i class="fas fa-calendar-alt" style="font-size:48px;"></i>
                             </div>
-                            <!-- Badge "Cliquer pour acheter" -->
                             <div style="position:absolute;bottom:8px;right:8px;background:rgba(72,187,120,0.9);color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;">
                                 🛒 Acheter
                             </div>
